@@ -340,7 +340,7 @@ VIEWS.painel = () => {
   const comPag = soma(vendasPer, comissaoAPagar); const vIds = new Set(todas.map(v => v.id)); const bolAbertos = L('boletos').filter(b => vIds.has(b.vendaId) && ['Emitido', 'Registrado'].includes(b.status) && P.per(b.venc));
   const cnt = s => lotes.filter(l => l.status === s).length;
   const devedores = todas.map(v => ({ v, val: soma(vencPer(v), saldoParcela), n: vencPer(v).length })).filter(x => x.val > 0).sort((a, b) => b.val - a.val).slice(0, 6);
-  const prox = ps.filter(x => saldoParcela(x.p) > 0 && x.p.venc >= ref && x.p.venc <= addDias(ref, 7)).sort((a, b) => a.p.venc.localeCompare(b.p.venc)).slice(0, 8);
+  const prox = ps.filter(x => saldoParcela(x.p) > 0 && x.p.venc >= ref && x.p.venc <= addDias(ref, 7)).sort((a, b) => String(a.p.venc || '').localeCompare(String(b.p.venc || ''))).slice(0, 8);
   const graf = graficoRecebimentos(ps), rosca = graficoLotes(lotes, vendasPer);
   const nomeFil = nomeFilial(S.filial); const barraEmp = empsFil.length > 1 ? `<div class="empSub"><span class="empSubLbl">${ic('building')}Empreendimento de ${esc(nomeFil)}:</span>${[{ id: '', nome: 'Todos os empreendimentos' }, ...empsFil].map(e => `<button class="${(S.emp || '') === e.id ? 'on' : ''}" data-act="verEmp" data-id="${e.id}">${esc(e.nome)}${(S.emp || '') === e.id ? ic('check') : ''}</button>`).join('')}</div>` : '';
   const barraPer = `<div class="perBar"><span class="empSubLbl">${ic('grid')}Período:</span><label>Ano<select id="pAno">${opt('', 'Todos os anos', P.ano)}${anosDisponiveis().map(([a, t]) => opt(a, t, P.ano)).join('')}</select></label><label>Mês<select id="pMes">${opt('', 'Todos os meses', P.mes || '')}${MESES.map((n, i) => opt(i + 1, n[0].toUpperCase() + n.slice(1), P.mes || '')).join('')}</select></label>${P.ativo ? `<span class="badge orange">${esc(P.label)}</span><button class="sm ghost" data-act="limparPeriodo">${ic('x')}Limpar período</button>` : `<span class="muted" style="font-size:13px">Mostrando todo o período</span>`}</div>`;
@@ -785,7 +785,7 @@ function formVenda(loteId) {
 function aplicarPlanoPadrao(f) { const tot = toCents(f.valor.value); const e = Math.round(tot * .05), i = Math.round(tot * .30); f.eTotal.value = centsIn(e); f.eQtd.value = 3; f.iTotal.value = centsIn(i); f.iQtd.value = Math.max(1, Math.round(+f.mQtd.value / 12) || 10); f.mTotal.value = centsIn(tot - e - i); }
 function verVenda(id) {
   const v = Store.get('vendas', id); if (!v) return; const lote = Store.get('lotes', v.loteId); const fin = pode(S.user, 'financeiro');
-  const ps = (v.parcelas || []).slice().sort((a, b) => a.venc.localeCompare(b.venc)); const tipos = ['Entrada', 'Mensal', 'Intercalada'];
+  const ps = (v.parcelas || []).slice().sort((a, b) => String(a.venc || '').localeCompare(String(b.venc || ''))); const tipos = ['Entrada', 'Mensal', 'Intercalada'];
   modal(`${mHead(`${v.codigo ? 'Venda ' + v.codigo + ' · ' : ''}${v.numero} · ${nomeFilial(v.filialId)}`, cliNome(v.clienteId) + ' — ' + loteSoDesc(v.loteId))}<div class="modalBody">
   <div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><span>Valor</span><strong>${brl(v.valor)}</strong><small>${dataBR(v.data)}</small></div><div class="kpi"><span>Recebido</span><strong class="green">${brl(recebidoVenda(v))}</strong></div><div class="kpi"><span>Saldo</span><strong>${brl(saldoVenda(v))}</strong><small>${vencidasVenda(v).length} vencidas</small></div><div class="kpi"><span>Situação</span><strong style="font-size:16px">${badgeSit(situacaoVenda(v))}</strong><small>Classificação: ${esc(v.classificacao || 'Automático')}</small></div></div>
   <div class="toolbar"><div class="legend">${tipos.map(t => { const a = ps.filter(p => p.tipo === t); return a.length ? `<span><b>${t}:</b>&nbsp;${a.length}× · ${brl(soma(a, p => p.valor))}</span>` : ''; }).join('')}</div><span class="spacer"></span>${fin ? `<button class="sm" data-act="addParcela" data-id="${v.id}">${ic('plus')}Parcela avulsa</button><button class="sm" data-act="reajustar" data-id="${v.id}">${ic('trend')}Reajustar</button><button class="sm" data-act="cessao" data-id="${v.id}">${ic('users')}Cessão de direitos</button>${(u => u ? `<button class="sm" data-act="rjDesfazerUlt" data-lote="${u.lote}" data-v="${v.id}" title="${esc(u.desc)}">${ic('refresh')}Desfazer reajuste</button>` : '')(rjLotes(v.id)[0])}` : ''}${pode(S.user, 'modelos') ? `<button class="sm" data-act="gerarContrato" data-id="${v.id}">${ic('doc')}Gerar contrato</button>` : ''}${S.user.perfil === 'Administrador' || S.user.perfil === 'Gerente' ? (v.status === 'Distratado' ? '' : `<button class="sm danger" data-act="distrato" data-id="${v.id}">Distratar</button>`) : ''}</div>
@@ -868,7 +868,7 @@ const pagsNoMes = p => (p.pagamentos || []).filter(x => naData(x.data) && naFaix
 function noMes(st, p) { const f = S.f; if (!f.pmes && !f.pano && !f.pdi && !f.pdf) return true; return porPagamento(st) ? pagsNoMes(p).length > 0 : naData(p.venc) && naFaixaData(p.venc); }
 function linhasParcelas(base = baseParcelas()) {
   const st = stParc(), ref = hoje();
-  return base.filter(({ p }) => okSituacao(st, p, ref) && noMes(st, p)).sort((a, b) => a.p.venc.localeCompare(b.p.venc));
+  return base.filter(({ p }) => okSituacao(st, p, ref) && noMes(st, p)).sort((a, b) => String(a.p.venc || '').localeCompare(String(b.p.venc || '')));
 }
 VIEWS.financeiro = () => {
   const f = S.f; const st = stParc(); const K = ['pq', 'pst', 'ptp', 'pemp', 'pquad', 'pmes', 'pano', 'pdi', 'pdf', 'pini', 'pfim', 'ppini', 'ppfim']; const ref = hoje();
@@ -2091,7 +2091,7 @@ VIEWS.devolucoes = () => {
   let ps = vs.flatMap(devParcelas); const f = S.f; const q = norm(f.dq || '');
   if (q) ps = ps.filter(x => norm(cliNome(x.v.clienteId) + ' ' + x.v.numero).includes(q));
   if (f.dst) ps = ps.filter(x => x.st === f.dst || (f.dst === 'Aberto' && x.saldo > 0));
-  ps.sort((a, b) => (a.saldo > 0) - (b.saldo > 0) || a.venc.localeCompare(b.venc)); ps.sort((a, b) => (b.saldo > 0) - (a.saldo > 0));
+  ps.sort((a, b) => (a.saldo > 0) - (b.saldo > 0) || String(a.venc || '').localeCompare(String(b.venc || ''))); ps.sort((a, b) => (b.saldo > 0) - (a.saldo > 0));
   const todas = vs.flatMap(devParcelas); const ab = todas.filter(x => x.saldo > 0), vc = ab.filter(x => x.st === 'Vencido');
   const adm = ['Administrador', 'Gerente', 'Financeiro'].includes(S.user.perfil);
   return `<div class="kpis">

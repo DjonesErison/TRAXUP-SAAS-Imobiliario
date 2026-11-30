@@ -274,7 +274,7 @@ function sugerirConciliacao(tx, vendas, boletos) {
       if (s >= 50) res.push({ vendaId: v.id, parcelaId: p.id, score: s, motivos, saldo, venc: p.venc });
     }
   }
-  return res.sort((a, b) => b.score - a.score || a.venc.localeCompare(b.venc)).slice(0, 5);
+  return res.sort((a, b) => b.score - a.score || String(a.venc || '').localeCompare(String(b.venc || ''))).slice(0, 5);
 }
 
 /* ---------- modelo de contrato: variáveis ---------- */

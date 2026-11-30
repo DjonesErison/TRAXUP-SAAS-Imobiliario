@@ -66,7 +66,7 @@ function portalRender() {
     <div class="ptUser"><div class="avatar">${esc((c.nome || '?')[0])}</div><div><b>${esc(c.nome || '')}</b><small>${esc(PORTAL.dados?.acesso?.email || '')}</small></div></div>
     <button class="ghost" data-act="ptSenha" title="Alterar senha">${ic('key')}<span class="hideSm">Senha</span></button><button class="ghost" data-act="ptSair" title="Sair">${ic('logout')}<span class="hideSm">Sair</span></button></header>`;
   if (!v) { $('#app').innerHTML = `<div class="ptShell">${head}<main class="ptMain"><div class="card"><div class="cardBody"><h2>Olá, ${esc(primeiro)}!</h2><p class="muted">Não encontramos contratos ativos no seu nome. Se acha que isso é um engano, fale com a empresa.</p></div></div></main></div>`; return; }
-  const ps = (v.parcelas || []).slice().sort((a, b) => a.venc.localeCompare(b.venc)); const ref = hoje();
+  const ps = (v.parcelas || []).slice().sort((a, b) => String(a.venc || '').localeCompare(String(b.venc || ''))); const ref = hoje();
   const pago = soma(ps, pagoParcela), saldo = soma(ps, saldoParcela), atraso = ps.filter(p => vencida(p, ref)), prox = ps.find(p => saldoParcela(p) > 0 && p.venc >= ref);
   const pagas = ps.filter(p => saldoParcela(p) === 0).length, pct = ps.length ? Math.round(pagas / ps.length * 100) : 0;
   const l = pLote(v), e = pEmp(v), fil = Store.get('filiais', v.filialId) || {}, mod = pModeloDa(v);
@@ -121,7 +121,7 @@ function cardAssinaturaPortal(v) {
 
 function portalExtrato() {
   const v = Store.get('vendas', PORTAL.venda), c = PORTAL.cliente || {}; if (!v) return;
-  const ps = (v.parcelas || []).slice().sort((a, b) => a.venc.localeCompare(b.venc)); const e = pEmp(v), fil = Store.get('filiais', v.filialId) || {}, bb = cfgBoleto(fil);
+  const ps = (v.parcelas || []).slice().sort((a, b) => String(a.venc || '').localeCompare(String(b.venc || ''))); const e = pEmp(v), fil = Store.get('filiais', v.filialId) || {}, bb = cfgBoleto(fil);
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Extrato ${esc(v.numero)}</title><style>body{font-family:Inter,Arial,sans-serif;color:#0A1A3A;margin:28px;font-size:12px}h1{font-size:20px;margin:0}h2{font-size:13px;margin:18px 0 6px}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1B4DCC;padding-bottom:10px}.top small{color:#5A6B8C}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.g div{border:1px solid #D8E0EE;border-radius:8px;padding:8px}.g span{display:block;color:#5A6B8C;font-size:10.5px}.g b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:6px}th,td{border-bottom:1px solid #E3E8F2;padding:5px 6px;text-align:left}th{background:#F2F5FB;font-size:10.5px;text-transform:uppercase;color:#5A6B8C}.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid #1B4DCC}.foot{margin-top:18px;color:#5A6B8C;font-size:10px}</style></head><body>
   <div class="top"><div><small>${esc(bb.razao || fil.nome || '')}${bb.cnpj ? ' · CNPJ ' + esc(fmtCPF(bb.cnpj)) : ''}</small><h1>Extrato do contrato ${esc(v.numero)}</h1></div><small>Emitido em ${dataBR(hoje())}</small></div>
   <h2>Comprador</h2>${esc(c.nome || '')}${c.cpf ? ' · CPF ' + esc(fmtCPF(c.cpf)) : ''}
