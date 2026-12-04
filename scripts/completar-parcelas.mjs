@@ -7,10 +7,11 @@
 //   node scripts/completar-parcelas.mjs                         → só mostra o plano (não altera nada)
 //   node scripts/completar-parcelas.mjs --so LFT-K-12,BUSCA-M-18 → só esses contratos
 //   sudo systemctl stop traxup-imob && node scripts/completar-parcelas.mjs --so LFT-K-12,BUSCA-M-18 --aplicar && sudo systemctl start traxup-imob
+//   --forcar grava também os contratos com ATENÇÃO (use só depois de conferir no contrato)
 import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import crypto from 'node:crypto';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2); const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
-const aplicar = a.includes('--aplicar'), so = (opt('--so') || '').split(',').map(s => s.trim()).filter(Boolean);
+const aplicar = a.includes('--aplicar'), forcar = a.includes('--forcar'), so = (opt('--so') || '').split(',').map(s => s.trim()).filter(Boolean);
 let dataDir = process.env.DATA_DIR || 'data'; if (!process.env.DATA_DIR) try { const m = fs.readFileSync(path.join(root, '.env'), 'utf8').match(/^DATA_DIR=([^\s#]+)/m); if (m) dataDir = m[1].replace(/^["']|["']$/g, ''); } catch { }
 const file = opt('--base') || path.resolve(root, dataDir, 'db.json');
 const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -62,8 +63,8 @@ for (const x of planos) {
   console.log(`  Novas parcelas: ${x.novas.length} · soma ${brl(x.soma)} · ${x.soma === x.falta ? 'fecha com o valor da venda ✓' : `DIFERENÇA de ${brl(x.falta - x.soma)}`}`);
   for (const w of x.avisos) console.log(`  ATENÇÃO: ${w}`);
 }
-const aptos = planos.filter(x => !x.avisos.length);
-if (!aplicar) { console.log(`\nNada foi alterado. ${aptos.length} contrato(s) prontos para completar${planos.length > aptos.length ? `; ${planos.length - aptos.length} com ATENÇÃO ficam de fora` : ''}. Para gravar, pare o serviço e rode de novo com --aplicar.`); process.exit(0); }
+const aptos = planos.filter(x => forcar || !x.avisos.length);
+if (!aplicar) { console.log(`\nNada foi alterado. ${aptos.length} contrato(s) prontos para completar${planos.length > aptos.length ? `; ${planos.length - aptos.length} com ATENÇÃO ficam de fora (use --forcar depois de conferir)` : ''}. Para gravar, pare o serviço e rode de novo com --aplicar.`); process.exit(0); }
 if (!aptos.length) { console.log('\nNenhum contrato sem ATENÇÃO para gravar.'); process.exit(0); }
 const bk = file + '.antes-completar-' + Date.now(); fs.copyFileSync(file, bk);
 const agora = new Date().toISOString();
