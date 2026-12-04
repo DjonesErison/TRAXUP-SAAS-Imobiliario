@@ -7,17 +7,18 @@
 //   node scripts/completar-parcelas.mjs                         → só mostra o plano (não altera nada)
 //   node scripts/completar-parcelas.mjs --so LFT-K-12,BUSCA-M-18 → só esses contratos
 //   sudo systemctl stop traxup-imob && node scripts/completar-parcelas.mjs --so LFT-K-12,BUSCA-M-18 --aplicar && sudo systemctl start traxup-imob
+//   --dia-fixo mantém o dia exato mesmo em sábado/domingo (sem passar para segunda)
 //   --forcar grava também os contratos com ATENÇÃO (use só depois de conferir no contrato)
 import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import crypto from 'node:crypto';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2); const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
-const aplicar = a.includes('--aplicar'), forcar = a.includes('--forcar'), so = (opt('--so') || '').split(',').map(s => s.trim()).filter(Boolean);
+const aplicar = a.includes('--aplicar'), forcar = a.includes('--forcar'), diaFixo = a.includes('--dia-fixo'), so = (opt('--so') || '').split(',').map(s => s.trim()).filter(Boolean);
 let dataDir = process.env.DATA_DIR || 'data'; if (!process.env.DATA_DIR) try { const m = fs.readFileSync(path.join(root, '.env'), 'utf8').match(/^DATA_DIR=([^\s#]+)/m); if (m) dataDir = m[1].replace(/^["']|["']$/g, ''); } catch { }
 const file = opt('--base') || path.resolve(root, dataDir, 'db.json');
 const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBR = s => s.split('-').reverse().join('/');
 const moda = arr => { const m = new Map(); for (const x of arr) m.set(x, (m.get(x) || 0) + 1); return [...m.entries()].sort((x, y) => y[1] - x[1])[0]?.[0]; };
-const iso = (y, m, d) => { const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const dt = new Date(Date.UTC(y, m, Math.min(d, last))); const w = dt.getUTCDay(); if (w === 6) dt.setUTCDate(dt.getUTCDate() + 2); if (w === 0) dt.setUTCDate(dt.getUTCDate() + 1); return dt.toISOString().slice(0, 10); };
+const iso = (y, m, d) => { const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const dt = new Date(Date.UTC(y, m, Math.min(d, last))); const w = diaFixo ? -1 : dt.getUTCDay(); if (w === 6) dt.setUTCDate(dt.getUTCDate() + 2); if (w === 0) dt.setUTCDate(dt.getUTCDate() + 1); return dt.toISOString().slice(0, 10); };
 const numRef = p => { const m = String(p.ref || '').match(/^(\d+)\/(\d+)$/); return m ? [+m[1], +m[2]] : null; };
 
 if (aplicar) { try { if (execSync('systemctl is-active traxup-imob 2>/dev/null || true').toString().trim() === 'active') { console.error('Pare o serviço antes de aplicar: sudo systemctl stop traxup-imob'); process.exit(1); } } catch { } }
