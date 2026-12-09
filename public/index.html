@@ -1339,7 +1339,7 @@ async function audit(acao) { if (S.user?.perfil === 'Corretor') return; try { co
 const filiaisUsuario = () => { const all = Store.list('filiais').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); if (!S.user || S.user.perfil === 'Administrador' || (S.user.filiais || []).includes('*')) return all; return all.filter(f => (S.user.filiais || []).includes(f.id)); };
 const noEscopo = r => { const ids = filiaisUsuario().map(f => f.id); return S.filial === '*' ? ids.includes(r.filialId) : r.filialId === S.filial; };
 // cliente aparece na empresa do cadastro e em toda empresa onde tem contrato (quem comprou na Manoa e na LFT aparece nas duas)
-const clientesNoEscopo = () => { const comVenda = new Set(Store.list('vendas').filter(noEscopo).map(v => v.clienteId)); return Store.list('clientes').filter(c => noEscopo(c) || comVenda.has(c.id) || (c.conjugeDeId && comVenda.has(c.conjugeDeId))); };
+const clientesNoEscopo = () => { const comVenda = new Set(Store.list('vendas').filter(noEscopo).map(v => v.clienteId)); return Store.list('clientes').filter(c => noEscopo(c) || comVenda.has(c.id) || (ehConjuge(c) && comVenda.has(titularDe(c)?.id))); };
 const empresasDoCliente = c => [...new Set([c.filialId, ...Store.list('vendas').filter(v => v.clienteId === c.id).map(v => v.filialId)].filter(Boolean))].map(nomeFilial).join(', ');
 const L = c => c === 'clientes' ? clientesNoEscopo() : Store.list(c).filter(noEscopo);
 const filialPadrao = () => S.filial !== '*' ? S.filial : filiaisUsuario()[0]?.id;

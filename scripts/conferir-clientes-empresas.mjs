@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Confere se os clientes aparecem em todas as empresas (filiais) onde têm contrato. Somente leitura, não altera nada.
-// Uso (no VPS):  node scripts/conferir-clientes-empresas.mjs [--sql Vico_Banco_Completo_AAAA-MM-DD.sql] [--detalhe]
+// Uso (no VPS):  node scripts/conferir-clientes-empresas.mjs [--sql Vico_Banco_Completo_AAAA-MM-DD.sql] [--detalhe] [--todas]
+//   confere só a base principal (código 1000: Busca, LFT, Manoa); --todas inclui as bases dos clientes do SaaS
 //   --sql      compara também com o backup do Vico (clientes e vínculos por empresa)
 //   --detalhe  lista os nomes de cada problema (sem ele, mostra só os 15 primeiros)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -25,7 +26,7 @@ if (opt('--sql')) {
 }
 
 const arquivos = [['padrão (código 1000)', path.join(base, 'db.json')]];
-try { for (const c of fs.readdirSync(path.join(base, 'clientes'))) arquivos.push([c, path.join(base, 'clientes', c, 'db.json')]); } catch { }
+if (args.includes('--todas')) try { for (const c of fs.readdirSync(path.join(base, 'clientes'))) arquivos.push([c, path.join(base, 'clientes', c, 'db.json')]); } catch { }
 let problemas = 0;
 for (const [tenant, file] of arquivos) {
   if (!fs.existsSync(file)) continue;
@@ -53,11 +54,16 @@ for (const [tenant, file] of arquivos) {
     // o cliente comprou nesta empresa, mas o cadastro está em outra: não aparece na tela Clientes desta empresa
     const fora = comVenda.map(cli).filter(c => c.filialId !== f.id);
     // vínculo vindo do Vico com esta empresa, sem cadastro nem venda aqui
-    const vincSemVenda = clientes.filter(c => c.filialId !== f.id && !comVenda.includes(c.id) && (c.vinculosVico || []).some(l => norm(l.empresa) === norm(f.nome)));
+    // cônjuge do Vico fica dentro do cadastro do titular: está certo se o titular do mesmo lote comprou aqui
+    const CONJ = /c[oô]njuge|companheir/i, lk = l => norm(l.empresa) + '|' + norm(l.lote);
+    const lotesComTitularAqui = new Set(comVenda.map(cli).flatMap(c => (c.vinculosVico || []).filter(l => !CONJ.test(l.papel || '')).map(lk)));
+    const vincSemVenda = clientes.filter(c => c.filialId !== f.id && !comVenda.includes(c.id) && (c.vinculosVico || []).some(l => norm(l.empresa) === norm(f.nome) && !(CONJ.test(l.papel || '') && lotesComTitularAqui.has(lk(l)))));
+    const conjOk = clientes.filter(c => c.filialId !== f.id && !comVenda.includes(c.id) && (c.vinculosVico || []).some(l => norm(l.empresa) === norm(f.nome) && CONJ.test(l.papel || '') && lotesComTitularAqui.has(lk(l))));
     console.log(`\n  --- ${f.nome}: ${cad.length} clientes cadastrados · ${comVenda.length} clientes com contrato · ${vs.length} contratos`);
-    lista('Compraram aqui mas o cadastro está em outra empresa (não aparecem em Clientes ao filtrar esta empresa)', fora.map(c => `${c.nome} → cadastro em ${nomeF(c.filialId)}`));
+    console.log(`  ℹ Compraram aqui com cadastro em outra empresa (aparecem nas duas desde 09/12/2026): ${fora.length}`); for (const c of fora) console.log(`      - ${c.nome} → cadastro em ${nomeF(c.filialId)}`);
+    console.log(`  ℹ Cônjuges de compradores desta empresa com cadastro em outra (aparecem dentro do titular): ${conjOk.length}`); for (const c of conjOk) console.log(`      - ${c.nome}`);
     lista('Têm vínculo no Vico com esta empresa mas nenhum contrato nem cadastro aqui', vincSemVenda.map(c => `${c.nome} (${(c.vinculosVico || []).filter(l => norm(l.empresa) === norm(f.nome)).map(l => l.lote + ' ' + (l.papel || '')).join(', ')})`));
-    problemas += fora.length + vincSemVenda.length;
+    problemas += vincSemVenda.length;
 
     if (vico && tenant.startsWith('padrão')) {
       const doVico = vico.clientes.filter(c => (c.links || []).some(l => norm(l.company) === norm(f.nome)));
