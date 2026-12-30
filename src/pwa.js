@@ -200,13 +200,11 @@ function render() {
   <main>${corpo}<p class="sub" style="text-align:center">Atualizado às ${A.carregado.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · somente consulta</p></main>
   <nav>${permitidas.map(([k, t]) => `<button data-ir="${k}" ${k === A.view ? 'aria-current="page"' : ''}>${t[0]}</button>`).join('')}</nav>`;
 }
-const DESTAQUES = [['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'Dashboard', 'Vendas e recebimentos'], ['M3 7h15a3 3 0 013 3v9H3zM3 7l12-3v3M17 14h.5', 'Financeiro', 'Cobrança e inadimplência'], ['M9 5a3 3 0 100 6 3 3 0 000-6zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6', 'Clientes', 'Contratos e parcelas'], ['M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12', 'Boletos', 'Envio pelo WhatsApp']];
 function login(erro = '', dados) {
   const ult = dados || guarda('localStorage', s => JSON.parse(s.getItem('traxup_app_login') || '{}')) || {};
   $('#app').innerHTML = `<div class="entrada"><div class="arte"><svg class="curva" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 560C220 380 520 360 820 470"/></svg>
   <img class="marca" src="${LOGO_H}" alt="TRAXUP — Tecnologia que impulsiona negócios">
-  <h2>Seu empreendimento sob controle <em>em um só lugar.</em></h2>
-  <ul>${DESTAQUES.map(([d, t, n]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span><b>${t}</b>${n}</span></li>`).join('')}</ul></div>
+  <h2>Seu empreendimento sob controle <em>em um só lugar.</em></h2></div>
   <form class="login"><h1>Acesse o TRAXUP Imob</h1>${erro ? `<div class="erro" role="alert">${esc(erro)}</div>` : ''}
   <label>Código da empresa<input name="codigo" inputmode="numeric" autocomplete="organization" placeholder="ex.: 1000" value="${esc(ult.codigo || '')}"></label>
   <label>Login ou e-mail<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu.login ou e-mail" required value="${esc(ult.login || '')}"></label>
