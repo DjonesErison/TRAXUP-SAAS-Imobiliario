@@ -67,6 +67,17 @@ function cartaoAvisos() {
   return card('Notificações', `${quais}${N.msg ? `<p role="status">${esc(N.msg)}</p>` : ''}${N.insc ? '<div class="duas"><button data-push="teste">Enviar teste</button><button data-push="sair">Desativar</button></div>' : '<button data-push="ativar" style="width:100%">Ativar notificações</button>'}`);
 }
 
+/* aviso tocado na barra do celular: mostra o texto completo, só para o usuário que o recebeu */
+const fecharAviso = () => $('#aviso')?.remove();
+async function verAviso() {
+  if (!A.user || !('caches' in window)) return;
+  const c = await caches.open('traxup-aviso'), r = await c.match('/aviso-aberto'); if (!r) return;
+  const d = await r.json(); if (d.u !== A.user.id) return;
+  await c.delete('/aviso-aberto'); fecharAviso();
+  document.body.insertAdjacentHTML('beforeend', `<div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo"><div class="card"><h2 id="avisoTitulo">${esc(d.titulo)}</h2><p>${esc(d.corpo)}</p>
+  <div class="duas">${pode(A.user, 'inadimplencia') ? '<button data-aviso="cobranca">Ver cobrança</button>' : '<span></span>'}<button data-aviso="fechar">Fechar</button></div></div></div>`);
+}
+
 /* ---------- painel ---------- */
 function calcular() {
   const ref = hoje(), a = A.ano, m = A.mes ? +A.mes : 0, ativo = !!(a || m);
@@ -251,7 +262,7 @@ function sair(msg = '', dados) {
     if (N.insc) apiPush('sair', { endpoint: N.insc.endpoint }).catch(() => { }).then(fim); else fim();
     N.insc?.unsubscribe().catch(() => { }); N.insc = null; N.msg = '';
   }
-  esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg, dados);
+  fecharAviso(); esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg, dados);
 }
 async function carregar(userId) {
   await Store.loadAll();
@@ -259,6 +270,7 @@ async function carregar(userId) {
   if (!u || u.perfil === 'Corretor' || !pode(u, 'painel')) throw Error('Este app é para a administração. Corretores usam o endereço /corretor.');
   A.user = u; A.carregado = new Date(); render();
   if (!N.insc) lerInscricao().catch(() => { });
+  verAviso().catch(() => { });
 }
 async function entrar(form) {
   const f = Object.fromEntries(new FormData(form)); const botao = form.querySelector('button'); botao.disabled = true; botao.textContent = 'Entrando…';
@@ -280,6 +292,7 @@ document.addEventListener('click', e => {
   if ('verSenha' in d) { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); return; }
   if (!A.user) return;
   if ('sair' in d) return sair();
+  if (d.aviso) { fecharAviso(); if (d.aviso === 'cobranca') { A.view = 'cobranca'; scrollTo(0, 0); atualizar(); } return; }
   if (d.push) { b.disabled = true; return notificacoes(d.push); }
   if ('atualizar' in d) return atualizar();
   if ('copiar' in d) return navigator.clipboard?.writeText(d.copiar).then(() => { b.textContent = 'Copiado'; }, () => { b.textContent = 'Não foi possível copiar'; });
@@ -297,7 +310,11 @@ document.addEventListener('change', e => { const id = e.target.id; if (['ano', '
 document.addEventListener('input', e => { if (e.target.id === 'busca') { A.busca = e.target.value; $('#achados').innerHTML = listaClientes(); } });
 
 document.documentElement.dataset.tema = guarda('localStorage', s => s.getItem('traxup_app_tema')) || 'escuro';
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(() => { });
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(() => { });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') verAviso().catch(() => { }); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) verAviso().catch(() => { }); });
+}
 (async () => {
   const s = guarda('sessionStorage', x => JSON.parse(x.getItem(CHAVE))) || guarda('localStorage', x => JSON.parse(x.getItem(CHAVE)));
   if (!s?.token) return login();

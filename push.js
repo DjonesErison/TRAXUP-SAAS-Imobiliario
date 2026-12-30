@@ -50,7 +50,7 @@ function criarPush({ dataDir, raiz, abrirTenant, bloqueado, contato = 'mailto:su
     const aud = new URL(insc.endpoint).origin;
     const jwt = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' + b64u(JSON.stringify({ aud, exp: Math.floor(agora().getTime() / 1000) + 12 * 3600, sub: contato }));
     const ass = crypto.sign('sha256', Buffer.from(jwt), { key: chavePrivada, dsaEncoding: 'ieee-p1363' });
-    const body = cifrar(JSON.stringify(msg), insc.p256dh, insc.auth);
+    const body = cifrar(JSON.stringify({ ...msg, u: insc.userId }), insc.p256dh, insc.auth);
     try {
       const st = await transporte(insc.endpoint, { Authorization: `vapid t=${jwt}.${b64u(ass)}, k=${chaves.publica}`, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'Content-Length': body.length, TTL: '86400', Urgency: 'normal' }, body);
       if (st === 404 || st === 410) { delete estado.inscritos[insc.endpoint]; salvar(); } else if (st >= 300) console.error('[push] resposta', st, aud);
