@@ -107,6 +107,8 @@ Atualizar: `cd /opt/traxup/imobiliario && sudo git pull origin main && sudo syst
 
 Endereço `/app` (ex.: `https://imob.traxup.com.br/app`): Painel, Clientes, Cobrança e Lotes, **somente consulta**, com modo claro/escuro. Usa o mesmo código da empresa, login e senha do sistema; corretores não entram. Para instalar: no Android (Chrome), menu ⋮ → "Instalar app"; no iPhone (Safari), Compartilhar → "Adicionar à Tela de Início". Fonte em `src/pwa.js` e `src/pwa.css` (depois de editar, `npm run build`).
 
+**Notificações:** o usuário toca em "Ativar notificações" no fim do Painel. Precisa do app instalado pelo Chrome (Android) ou pelo Safari (iPhone, iOS 16.4+); o APK não recebe. Avisos: pagamento recebido, ações no painel do cliente, parcelas que venceram sem pagamento e resumos às 08:00 e 18:00 (horário de Recife), sempre só das empresas do usuário. O servidor cria `vapid.json` e `push.json` em `DATA_DIR` (não apague `vapid.json`, senão todos precisam ativar de novo).
+
 ## Scripts de manutenção
 
 Rodar em `/opt/traxup/imobiliario`. Os que alteram dados só mostram o plano; para gravar, pare o serviço (`sudo systemctl stop traxup-imob`), acrescente `--aplicar` e inicie de novo. Todos salvam uma cópia da base antes de gravar.

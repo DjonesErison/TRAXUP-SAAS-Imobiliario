@@ -33,6 +33,7 @@ const COLS = ['filiais', 'usuarios', 'empreendimentos', 'lotes', 'clientes', 've
 const ADMIN_ONLY = new Set(['usuarios', 'filiais']);
 const ehAdmin = u => ['Administrador', 'Suporte'].includes(u?.perfil); // Suporte tem o mesmo acesso do Administrador
 const criarAssistente = require('./assistente.js');
+const { criarPush } = require('./push');
 
 /* ---------- bases por cliente (multiempresa) ----------
  * Cada cliente da TRAXUP tem um código (ex.: "busca") e uma base própria:
@@ -148,6 +149,20 @@ async function acessoCorretor(req, res, user) {
   else c.acesso = false;
   persist(); return send(res, 200, { ok: true, corretor: c, usuario: u ? semSegredo(u) : null });
 }
+/* Usuário restrito a algumas empresas recebe só os dados delas. Clientes são do grupo (todas as empresas veem),
+ * assim como usuários, corretores, modelos, canais, configurações e o registro de auditoria. */
+function limitarAsFiliais(u, out) {
+  const fils = u.filiais || []; if (['Administrador', 'Suporte'].includes(u.perfil) || fils.includes('*')) return;
+  const minha = o => fils.includes(o.filialId);
+  out.filiais = out.filiais.filter(f => fils.includes(f.id));
+  for (const c of ['empreendimentos', 'vendas', 'boletos', 'extratos']) out[c] = out[c].filter(o => !o.filialId || minha(o));
+  const emps = new Set(out.empreendimentos.map(e => e.id)), vendas = new Set(out.vendas.map(v => v.id));
+  out.lotes = out.lotes.filter(l => emps.has(l.empId) || minha(l));
+  out.plantas = out.plantas.filter(x => emps.has(x.empId || x.id));
+  out.assinaturas = out.assinaturas.filter(a => vendas.has(a.vendaId || a.id));
+  out.solicitacoes = out.solicitacoes.filter(x => !x.vendaId || vendas.has(x.vendaId));
+  out.notificacoes = out.notificacoes.filter(x => !x.filialId || minha(x));
+}
 const tentativas = new Map();
 function limitarLogin(ip) { const now = Date.now(); const a = (tentativas.get(ip) || []).filter(t => now - t < 15 * 60e3); a.push(now); tentativas.set(ip, a); return a.length > 10; }
 const semSegredo = u => { const { salt, hash, ...rest } = u; return rest; };
@@ -167,6 +182,10 @@ function httpsJSON(url, { method = 'GET', headers = {}, body, form, mtls = false
 
 /* ---------- Assistente (chat de alterações) ---------- */
 const assistente = criarAssistente({ db, codigoAtual: () => atual().codigo, padrao: TENANT_PADRAO, backup: backupAgora, gravar: () => gravarTenant(atual()) });
+
+/* ---------- Notificações do app ---------- */
+const push = criarPush({ dataDir: DATA_DIR, raiz: ROOT, abrirTenant, bloqueado: tn => bloqueado(tn) });
+setInterval(() => push.verificar().catch(e => console.error('[push]', e.message)), 30e3).unref();
 
 /* ---------- Discord ---------- */
 async function enviarDiscord(webhookId, content) {
@@ -720,7 +739,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/manifest.webmanifest' || p === '/painel-cliente/manifest.webmanifest') { const cli = p.startsWith('/painel-cliente'); return send(res, 200, JSON.stringify({ name: cli ? 'TRAXUP · Painel do Cliente' : 'TRAXUP Imobiliário', short_name: cli ? 'Meu Lote' : 'TRAXUP Imob', start_url: cli ? '/painel-cliente' : '/', scope: '/', display: 'standalone', background_color: '#0A2463', theme_color: '#0A2463', lang: 'pt-BR', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }), { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' }); }
       // app do administrador (/app): manifesto, service worker (não guarda nada em cache: os dados são sempre do servidor) e a tela
       if (p === '/app.webmanifest') return send(res, 200, JSON.stringify({ name: 'TRAXUP Imob', short_name: 'TRAXUP Imob', start_url: '/app', scope: '/app', display: 'standalone', background_color: '#0A2463', theme_color: '#0A2463', lang: 'pt-BR', icons: [{ src: '/app-icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }), { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' });
-      if (p === '/app-sw.js') return send(res, 200, "self.addEventListener('fetch', () => {});\n", { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      if (p === '/app-sw.js') return send(res, 200, fs.readFileSync(path.join(ROOT, 'src', 'pwa-sw.js')), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       if (p === '/app') return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', 'app.html')), { 'Cache-Control': 'no-cache', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex' });
       if (p === '/email-logo.jpg') return send(res, 200, fs.readFileSync(path.join(ROOT, 'assets', 'email-logo.jpg')), { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
       if (/^\/painelgerencial\/?$/.test(p)) return send(res, 200, fs.readFileSync(GESTAO), { 'Cache-Control': 'no-cache', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex' });
@@ -835,7 +854,16 @@ async function rotas(req, res, url, p, ip) {
     if (p === '/api/email/teste' && req.method === 'POST') { if (!ehAdmin(user)) return send(res, 403, { error: 'Apenas administradores.' }); const { para } = await readJSON(req, 1e4); await enviarEmail({ para: String(para || user.email || '').trim(), assunto: 'Teste de envio — TRAXUP Imobiliário', html: '<p style="font-family:Arial">Tudo certo! O envio de e-mails do <b>TRAXUP Imobiliário</b> está funcionando.</p>', texto: 'Tudo certo! O envio de e-mails do TRAXUP Imobiliário está funcionando.' }); return send(res, 200, { ok: true }); }
     if (p.startsWith('/api/portal-admin/')) return await rotaPortalAdmin(req, res, p, user);
     if (p === '/api/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, '')); saveSessions(); return send(res, 200, { ok: true }); }
-    if (p === '/api/data' && req.method === 'GET') { if (user.perfil === 'Corretor') return send(res, 200, dadosCorretor(user), { 'Cache-Control': 'no-store' }); const out = {}; for (const c of COLS) out[c] = Object.values(db[c]).map(o => c === 'usuarios' ? semSegredo(o) : o); return send(res, 200, out, { 'Cache-Control': 'no-store' }); }
+    if (p.startsWith('/api/push/')) {
+      if (p === '/api/push/chave' && req.method === 'GET') return send(res, 200, { chave: push.chavePublica });
+      if (req.method !== 'POST') return send(res, 405, { error: 'Método não permitido.' });
+      const b = await readJSON(req, 1e4), tn = atual().codigo;
+      if (p === '/api/push/inscrever') { push.inscrever(tn, user, b.inscricao); return send(res, 200, { ok: true }); }
+      if (p === '/api/push/sair') { push.remover(tn, user.id, String(b.endpoint || '')); return send(res, 200, { ok: true }); }
+      if (p === '/api/push/teste') { await push.testar(tn, user.id, String(b.endpoint || '')); return send(res, 200, { ok: true }); }
+      return send(res, 404, { error: 'Rota não encontrada.' });
+    }
+    if (p === '/api/data' && req.method === 'GET') { if (user.perfil === 'Corretor') return send(res, 200, dadosCorretor(user), { 'Cache-Control': 'no-store' }); const out = {}; for (const c of COLS) out[c] = Object.values(db[c]).map(o => c === 'usuarios' ? semSegredo(o) : o); limitarAsFiliais(user, out); return send(res, 200, out, { 'Cache-Control': 'no-store' }); }
     if (p === '/api/corretores/acesso' && req.method === 'POST') return await acessoCorretor(req, res, user);
     const m = p.match(/^\/api\/data\/([a-z]+)\/([A-Za-z0-9_.:@+~-]{1,120})$/);
     if (m) {

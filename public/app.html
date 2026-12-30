@@ -443,6 +443,37 @@ const grafico = (vals, prev, iniciais, rotulo) => { const max = Math.max(1, ...v
 const card = (titulo, corpo) => `<section class="card"><h2>${titulo}</h2>${corpo}</section>`;
 const vazio = t => `<p class="sub">${t}</p>`;
 
+/* ---------- notificações ---------- */
+const N = { insc: null, msg: '' };
+const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const apiPush = async (rota, corpo) => {
+  const r = await fetch('api/push/' + rota, { method: corpo ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...Store.authH() }, ...(corpo ? { body: JSON.stringify(corpo) } : {}) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'O servidor recusou.'); return j;
+};
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function lerInscricao() {
+  if (!temPush() || Notification.permission !== 'granted') return;
+  const reg = await navigator.serviceWorker.ready; N.insc = await reg.pushManager.getSubscription();
+  if (N.insc) { await apiPush('inscrever', { inscricao: N.insc.toJSON() }); render(); } // mantém o servidor em dia (troca de usuário ou restauração)
+}
+async function notificacoes(acao) {
+  try {
+    if (acao === 'ativar') {
+      if (await Notification.requestPermission() !== 'granted') throw Error('Permissão negada. Libere as notificações do TRAXUP Imob nos ajustes do celular.');
+      const reg = await navigator.serviceWorker.ready, { chave } = await apiPush('chave');
+      const insc = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(chave) });
+      await apiPush('inscrever', { inscricao: insc.toJSON() }); N.insc = insc; N.msg = 'Notificações ativadas.';
+    } else if (acao === 'teste') { await apiPush('teste', { endpoint: N.insc.endpoint }); N.msg = 'Teste enviado. Deve chegar em alguns segundos.'; }
+    else { await apiPush('sair', { endpoint: N.insc.endpoint }); await N.insc.unsubscribe(); N.insc = null; N.msg = 'Notificações desativadas neste aparelho.'; }
+  } catch (e) { N.msg = e.message; }
+  render();
+}
+function cartaoAvisos() {
+  const quais = '<p class="sub">Pagamentos recebidos, ações dos clientes, parcelas vencidas e resumo às 08:00 e às 18:00.</p>';
+  if (!temPush()) return card('Notificações', quais + '<p class="sub">Este aplicativo ainda não recebe notificações. No Android, abra imob.traxup.com.br/app no Chrome e toque em "Instalar app". No iPhone, abra no Safari e use "Adicionar à Tela de Início".</p>');
+  return card('Notificações', `${quais}${N.msg ? `<p role="status">${esc(N.msg)}</p>` : ''}${N.insc ? '<div class="duas"><button data-push="teste">Enviar teste</button><button data-push="sair">Desativar</button></div>' : '<button data-push="ativar" style="width:100%">Ativar notificações</button>'}`);
+}
+
 /* ---------- painel ---------- */
 function calcular() {
   const ref = hoje(), a = A.ano, m = A.mes ? +A.mes : 0, ativo = !!(a || m);
@@ -539,7 +570,8 @@ function telaPainel() {
   ${card('Comissões por empresa', emps.filter(e => e.ct).map(e => `<div class="row" style="display:block"><b>${esc(e.nome)}</b><div class="barra" style="background:linear-gradient(90deg,var(--azul) 0 ${pc(e.cp, e.ct)}%,#FF9F1C ${pc(e.cp, e.ct)}% ${pc(e.cp + e.ca, e.ct)}%,#9AA5B8 ${pc(e.cp + e.ca, e.ct)}% 100%)"></div><div class="grade"><span>Pagas<b>${brl(e.cp)}</b></span><span>A pagar<b>${brl(e.ca)}</b></span><span>Suspensas<b>${brl(e.cs)}</b></span></div></div>`).join('') || vazio('Sem comissões no período.'))}
   ${card('Maiores vencidos', devs.sort((x, y) => y.val - x.val).slice(0, 5).map(x => linha(x.c.nome || '—', x.lotes.join(' / '), brl(x.val))).join('') || vazio('Ninguém em atraso.'))}
   ${card('Vencem nos próximos 7 dias', d.prox7.slice(0, 8).map(x => linha(cliente(x.v.clienteId).nome || '—', `${x.p.tipo} ${x.p.ref} · ${dataBR(x.p.venc)}`, brl(saldoParcela(x.p)))).join('') || vazio('Nada vencendo nesta semana.'))}
-  ${card('Últimos recebimentos', ultimos.map(q => linha(cliente(q.v.clienteId).nome || '—', `${nomeFilial(q.v.filialId)} · ${dataBR(q.data)}`, brl(q.valor))).join('') || vazio('Nenhum recebimento.'))}`;
+  ${card('Últimos recebimentos', ultimos.map(q => linha(cliente(q.v.clienteId).nome || '—', `${nomeFilial(q.v.filialId)} · ${dataBR(q.data)}`, brl(q.valor))).join('') || vazio('Nenhum recebimento.'))}
+  ${cartaoAvisos()}`;
 }
 
 /* ---------- clientes ---------- */
@@ -621,7 +653,11 @@ function login(erro = '', dados) {
 }
 const esquecer = () => { for (const a of ['sessionStorage', 'localStorage']) guarda(a, s => s.removeItem(CHAVE)); };
 function sair(msg = '', dados) {
-  if (Store.token) fetch('api/logout', { method: 'POST', headers: Store.authH() }).catch(() => { });
+  if (Store.token) { // primeiro deixa de receber avisos deste aparelho, depois encerra a sessão
+    const headers = Store.authH(), fim = () => fetch('api/logout', { method: 'POST', headers }).catch(() => { });
+    if (N.insc) apiPush('sair', { endpoint: N.insc.endpoint }).catch(() => { }).then(fim); else fim();
+    N.insc?.unsubscribe().catch(() => { }); N.insc = null; N.msg = '';
+  }
   esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg, dados);
 }
 async function carregar(userId) {
@@ -629,6 +665,7 @@ async function carregar(userId) {
   const u = Store.get('usuarios', userId);
   if (!u || u.perfil === 'Corretor' || !pode(u, 'painel')) throw Error('Este app é para a administração. Corretores usam o endereço /corretor.');
   A.user = u; A.carregado = new Date(); render();
+  if (!N.insc) lerInscricao().catch(() => { });
 }
 async function entrar(form) {
   const f = Object.fromEntries(new FormData(form)); const botao = form.querySelector('button'); botao.disabled = true; botao.textContent = 'Entrando…';
@@ -650,6 +687,7 @@ document.addEventListener('click', e => {
   if ('verSenha' in d) { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); return; }
   if (!A.user) return;
   if ('sair' in d) return sair();
+  if (d.push) { b.disabled = true; return notificacoes(d.push); }
   if ('atualizar' in d) return atualizar();
   if ('copiar' in d) return navigator.clipboard?.writeText(d.copiar).then(() => { b.textContent = 'Copiado'; }, () => { b.textContent = 'Não foi possível copiar'; });
   if ('tema' in d) { const t = temaAtual() === 'claro' ? 'escuro' : 'claro'; document.documentElement.dataset.tema = t; guarda('localStorage', s => s.setItem('traxup_app_tema', t)); }
