@@ -204,8 +204,8 @@ function login(erro = '') {
   const ult = guarda('localStorage', s => JSON.parse(s.getItem('traxup_app_login') || '{}')) || {};
   $('#app').innerHTML = `<form class="login"><img src="${LOGO_ICON}" alt="TRAXUP"><h1>TRAXUP Imob Admin</h1>${erro ? `<div class="erro" role="alert">${esc(erro)}</div>` : ''}
   <label>Código da empresa<input name="codigo" inputmode="numeric" autocomplete="organization" value="${esc(ult.codigo || '')}"></label>
-  <label>Login ou e-mail<input name="login" autocomplete="username" required value="${esc(ult.login || '')}"></label>
-  <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+  <label>Login ou e-mail<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(ult.login || '')}"></label>
+  <label for="senha">Senha</label><div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" data-ver-senha aria-pressed="false">Mostrar</button></div>
   <label class="marcar"><input type="checkbox" name="manter"> Manter conectado neste aparelho</label>
   <button type="submit">Entrar</button></form>`;
 }
@@ -236,7 +236,9 @@ async function atualizar() {
 
 document.addEventListener('submit', e => { e.preventDefault(); entrar(e.target); });
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !A.user) return; const d = b.dataset;
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('verSenha' in d) { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); return; }
+  if (!A.user) return;
   if ('sair' in d) return sair();
   if ('atualizar' in d) return atualizar();
   if ('copiar' in d) return navigator.clipboard?.writeText(d.copiar).then(() => { b.textContent = 'Copiado'; }, () => { b.textContent = 'Não foi possível copiar'; });

@@ -52,3 +52,4 @@ nav button[aria-current=page]{color:var(--link);border-top-color:#FF9F1C}
 .login label.marcar{flex-direction:row;align-items:center;gap:10px}.login .marcar input{width:20px;min-height:20px}
 .login button{background:#FF9F1C;border-color:#FF9F1C;color:#1B1300}
 .erro{background:#FDE8E8;color:#8E1F1F;border-radius:10px;padding:10px 12px}
+.login label[for=senha]{margin-bottom:-8px}.senha{display:flex;gap:8px}.senha input{flex:1;min-width:0}.login .senha button{flex:none;width:92px;background:transparent;border-color:#4A66A8;color:#fff}
