@@ -1011,7 +1011,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) busc
 document.addEventListener('click', e => { if ($('#sinoPanel') && !e.target.closest('.sinoWrap')) fecharSino(); });
 
 /* ---------- Portais: abrir e enviar o link ao cliente ou ao corretor ---------- */
-const PTL = { tipo: 'cliente', id: '', q: '', acessos: null, senha: '' }; // senha: só a que acabou de ser criada, em memória e só para a pessoa escolhida
+const PTL = { tipo: 'cliente', id: '', q: '', acessos: null, senha: '', link: '' }; // senha: só a que acabou de ser criada, em memória e só para a pessoa escolhida
 const PTL_T = { cliente: { nome: 'Portal do Cliente', url: () => linkPortal() }, corretor: { nome: 'Portal do Corretor', url: () => location.origin + '/corretor' } };
 const portaisBtn = () => podePortal() ? `<button class="themeBtn ptlBtn" data-act="portais" title="Portais do cliente e do corretor" aria-label="Portais do cliente e do corretor">${ic('link')}</button>` : '';
 const ptlPessoas = () => { if (PTL.tipo === 'corretor') return Store.list('corretores').filter(c => c.ativo !== false); const fs = new Set(filiaisUsuario().map(f => f.id)); return Store.list('clientes').filter(c => S.user.perfil !== 'Financeiro' && S.user.perfil !== 'Gerente' || (S.user.filiais || []).includes('*') || fs.has(c.filialId) || Store.list('vendas').some(v => v.clienteId === c.id && fs.has(v.filialId))); };
@@ -1025,7 +1025,7 @@ function ptlAcesso(c) {
 function ptlTexto() {
   const c = ptlPessoa(), cor = PTL.tipo === 'corretor', a = c ? ptlAcesso(c) : {}, cod = S.conta?.codigo;
   const nome = c ? String(c.nome || '').trim().split(' ')[0].toLowerCase().replace(/^./, x => x.toUpperCase()) : '';
-  return `Olá${nome ? ', ' + nome : ''}! ${cor ? 'Este é o seu acesso ao Portal do Corretor' : 'Acompanhe o seu lote pelo Portal do Cliente'}:\n${PTL_T[PTL.tipo].url()}\n${cod ? `\nCódigo da empresa: ${cod}` : ''}${a.ok && a.login ? `\n${cor ? 'Login' : 'E-mail'}: ${a.login}${PTL.senha ? `\nSenha inicial: ${PTL.senha}\n\nNo primeiro acesso, crie uma senha só sua.` : ''}` : ''}\n\n${cor ? 'Lá você vê os lotes livres, faz reservas, monta propostas e acompanha as suas comissões.' : 'Lá você consulta as parcelas, imprime a 2ª via do boleto e vê o contrato e o extrato.'}`;
+  return `Olá${nome ? ', ' + nome : ''}! ${cor ? 'Este é o seu acesso ao Portal do Corretor' : 'Acompanhe o seu lote pelo Portal do Cliente'}:\n${PTL_T[PTL.tipo].url()}${PTL.link ? `#acesso=${PTL.link}\n\nO link entra direto, sem digitar nada. Ele é só seu e vale por 7 dias, até você criar a sua senha.\n\nSe o link não abrir, entre com:` : '\n'}${cod ? `\nCódigo da empresa: ${cod}` : ''}${a.ok && a.login ? `\n${cor ? 'Login' : 'E-mail'}: ${a.login}${PTL.senha ? `\nSenha inicial: ${PTL.senha}` : ''}` : ''}\n\n${cor ? 'Lá você vê os lotes livres, faz reservas, monta propostas e acompanha as suas comissões.' : 'Lá você consulta as parcelas, imprime a 2ª via do boleto e vê o contrato e o extrato.'}`;
 }
 const ptlLista = () => { const q = norm(PTL.q).trim(); if (!q) return ''; const r = ptlPessoas().filter(c => norm(c.nome).includes(q) || (onlyDigits(q).length > 3 && onlyDigits(c.cpf).includes(onlyDigits(q)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); return r.slice(0, 6).map(c => `<button type="button" data-act="ptlEscolher" data-id="${c.id}"><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}</small></button>`).join('') || '<p class="hint">Ninguém encontrado com esse nome.</p>'; };
 function ptlRender() {
@@ -1036,13 +1036,13 @@ function ptlRender() {
   ${c ? `<div class="ptlSel"><div><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}${ptlEmail(c) ? ' · ' + esc(ptlEmail(c)) : ''}</small></div><button type="button" class="sm ghost" data-act="ptlTrocar">Trocar</button></div>
   ${espera || a.ok ? '' : `<div class="notice warn ptlAv"><div>${cor ? 'Este corretor' : 'Este cliente'} ainda não tem acesso liberado e não vai conseguir entrar.${cor ? '' : ' Libere para a senha inicial ir na mensagem.'}</div>${cor ? '<button type="button" class="sm" data-act="go" data-v="corretores">Ir para Corretores</button>' : `<button type="button" class="sm" data-act="portalAcesso" data-id="${c.id}">Liberar acesso</button>`}</div>`}`
   : `<input id="ptlQ" type="search" placeholder="Digite o nome ou o CPF" value="${esc(PTL.q)}" autocomplete="off" aria-label="Buscar pessoa"><div class="ptlRes" id="ptlRes">${ptlLista()}</div>`}
-  ${c && !cor && a.ok ? `<p class="hint">${PTL.senha ? 'A senha inicial vai na mensagem. Confira se o número é mesmo do cliente.' : `A senha não vai na mensagem, porque o sistema não a guarda. <button type="button" class="ptlLk" data-act="portalAcesso" data-id="${c.id}">Criar nova senha e enviar</button>`}</p>` : ''}
+  ${c && !cor && a.ok ? `<p class="hint">${PTL.senha ? 'Quem abrir o link da mensagem entra direto. Confira se o número é mesmo do cliente.' : `A senha não vai na mensagem, porque o sistema não a guarda. <button type="button" class="ptlLk" data-act="portalAcesso" data-id="${c.id}">Criar nova senha e enviar</button>`}</p>` : ''}
   <label class="ptlMsg">Mensagem<textarea id="ptlTxt" rows="8">${esc(ptlTexto())}</textarea></label>
   <div class="formActions"><button type="button" data-act="ptlCopiar">${ic('copy')}Copiar mensagem</button><button type="button" data-act="ptlEmail">${ic('mail')}E-mail</button><button type="button" class="primary" data-act="ptlWhats">${ic('send')}WhatsApp</button></div>`;
   $('#ptlQ')?.addEventListener('input', e => { PTL.q = e.target.value; $('#ptlRes').innerHTML = ptlLista(); });
 }
-async function abrirPortais(id = '', senha = '') {
-  Object.assign(PTL, { tipo: 'cliente', id, q: '', acessos: null, senha });
+async function abrirPortais(id = '', senha = '', link = '') {
+  Object.assign(PTL, { tipo: 'cliente', id, q: '', acessos: null, senha, link: link || '' });
   modal(`${mHead('Portais', 'Abrir ou enviar o link')}<div class="modalBody" id="ptlBox"></div>`, 'narrow'); ptlRender();
   try { const r = await fetch('api/portal-admin/acessos', { headers: Store.authH(), cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw Error(j.error); PTL.acessos = j.acessos; if (PTL.id) ptlRender(); } catch (e) { toast(e.message || 'Não foi possível consultar os acessos.', true); }
 }

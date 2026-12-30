@@ -9,7 +9,7 @@ const ehPortal = () => /^\/(painel-cliente|cliente)(\/|$)/.test(location.pathnam
 async function portalApi(rota, opt = {}) {
   const r = await fetch('/api/portal/' + rota, { ...opt, headers: { 'Content-Type': 'application/json', ...(PORTAL.token ? { Authorization: 'Bearer ' + PORTAL.token } : {}), ...(opt.headers || {}) }, cache: 'no-store' });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && rota !== 'login') { portalSair(true); throw Error(j.error || 'Sessão expirada.'); }
+  if (r.status === 401 && rota !== 'login' && rota !== 'entrar') { portalSair(true); throw Error(j.error || 'Sessão expirada.'); }
   if (!r.ok) throw Error(j.error || 'Não foi possível concluir a operação.');
   return j;
 }
@@ -20,7 +20,14 @@ async function portalBoot() {
   Store.mode = 'portal';
   try { const r = await fetch('/api/status', { cache: 'no-store' }); if (r.ok) Store.serverStatus = await r.json(); } catch (e) { }
   if (/\/redefinir-senha\/?$/.test(location.pathname)) { const t = tokenDaUrl(); history.replaceState(null, '', '/painel-cliente'); return t ? telaRedefinir('cliente', t) : portalLogin('Link de redefinição inválido.'); }
-  try { const s = JSON.parse(sessionStorage.getItem('traxup_portal') || 'null'); if (s?.token) { PORTAL.token = s.token; await portalCarregar(); return portalRender(); } } catch (e) { PORTAL.token = null; }
+  // link enviado pela empresa (#acesso=…): depois do # nada vai para o servidor nem para os registros de acesso
+  const lk = location.hash.match(/^#acesso=(([a-z0-9]{2,20})\.[a-f0-9]{48})$/);
+  if (lk) {
+    history.replaceState(null, '', '/painel-cliente'); lembrarCodigo({ codigo: lk[2] });
+    try { const j = await portalApi('entrar', { method: 'POST', body: JSON.stringify({ token: lk[1] }) }); lembrar('traxup_portal_email', j.email, true); PORTAL.token = j.token; PORTAL.viaLink = true; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token, viaLink: true })); } catch (e) { } await portalCarregar(); portalRender(); ACT.ptSenha(); return; }
+    catch (e) { PORTAL.token = null; return portalLogin(e.message); }
+  }
+  try { const s = JSON.parse(sessionStorage.getItem('traxup_portal') || 'null'); if (s?.token) { PORTAL.token = s.token; PORTAL.viaLink = !!s.viaLink; await portalCarregar(); return portalRender(); } } catch (e) { PORTAL.token = null; }
   portalLogin();
 }
 
@@ -46,7 +53,7 @@ async function portalCarregar() {
 
 function portalSair(expirou = false) {
   if (PORTAL.token && !expirou) fetch('/api/portal/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + PORTAL.token } }).catch(() => { });
-  PORTAL.token = null; PORTAL.dados = null; try { sessionStorage.removeItem('traxup_portal'); } catch (e) { }
+  PORTAL.token = null; PORTAL.dados = null; PORTAL.viaLink = false; try { sessionStorage.removeItem('traxup_portal'); } catch (e) { }
   portalLogin(expirou ? 'Sua sessão terminou. Entre novamente.' : '');
 }
 
@@ -157,15 +164,15 @@ Object.assign(ACT, {
   ptBoleto: el => { const b = Store.get('boletos', el.dataset.id); modal(`${mHead('2ª via do boleto', 'Vencimento ' + dataBR(b.venc) + ' · ' + brl(b.valor))}<div class="modalBody"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><code class="k" style="font-size:14px;padding:6px 10px">${esc(b.linha)}</code><button class="sm" data-act="copyTxt" data-t="${esc(onlyDigits(b.linha))}">${ic('copy')}Copiar linha digitável</button><span class="spacer"></span><button class="sm primary" data-act="ptImprimirBoleto" data-id="${b.id}">${ic('down')}Imprimir boleto</button></div><div style="border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto">${htmlBoleto(b)}</div></div>`, 'wide'); },
   ptImprimirBoleto: el => imprimirHTML(docBoleto(Store.get('boletos', el.dataset.id)), 'boleto.html'),
   ptSolicitar: el => { const v = Store.get('vendas', el.dataset.v), p = v.parcelas.find(x => x.id === el.dataset.p); modal(`${mHead('Solicitar boleto', p.tipo + ' ' + p.ref + ' · vence ' + dataBR(p.venc))}<form class="modalBody" data-form="ptSolicitar" data-v="${v.id}" data-p="${p.id}"><p>A empresa vai emitir o boleto desta parcela de <b>${brl(saldoParcela(p))}</b> e ele aparecerá aqui no painel para você imprimir.</p><label>Observação (opcional)<textarea name="obs" rows="3" maxlength="500" placeholder="Ex.: prefiro pagar no dia 20"></textarea></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Enviar solicitação</button></div></form>`, 'narrow'); },
-  ptSenha: () => modal(`${mHead('Segurança', 'Alterar senha')}<form class="modalBody" data-form="ptSenha"><label>Senha atual<input name="atual" type="password" required autocomplete="current-password"></label><label>Nova senha (mín. 6)<input name="nova" type="password" minlength="6" required autocomplete="new-password"></label><label>Repita a nova senha<input name="nova2" type="password" minlength="6" required autocomplete="new-password"></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Salvar</button></div></form>`, 'narrow'),
+  ptSenha: () => modal(`${PORTAL.viaLink ? mHead('Primeiro acesso', 'Crie a sua senha') : mHead('Segurança', 'Alterar senha')}<form class="modalBody" data-form="ptSenha">${PORTAL.viaLink ? '<p class="muted" style="margin:0 0 10px">Escolha uma senha só sua. Nas próximas vezes, entre com o seu e-mail e essa senha.</p>' : '<label>Senha atual<input name="atual" type="password" required autocomplete="current-password"></label>'}<label>Nova senha (mín. 6)<input name="nova" type="password" minlength="6" required autocomplete="new-password"></label><label>Repita a nova senha<input name="nova2" type="password" minlength="6" required autocomplete="new-password"></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Salvar</button></div></form>`, 'narrow'),
 });
 Object.assign(FORMS, {
   async portalLogin(v) {
-    try { const j = await portalApi('login', { method: 'POST', body: JSON.stringify({ email: v.email, senha: v.senha, codigo: v.codigo || '' }) }); lembrar('traxup_portal_email', v.email, !!v.lembrar); lembrarCodigo(v); PORTAL.token = j.token; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token })); } catch (e) { } await portalCarregar(); portalRender(); if (j.trocarSenha) { ACT.ptSenha(); toast('Primeiro acesso: crie uma senha só sua.'); } }
+    try { const j = await portalApi('login', { method: 'POST', body: JSON.stringify({ email: v.email, senha: v.senha, codigo: v.codigo || '' }) }); lembrar('traxup_portal_email', v.email, !!v.lembrar); lembrarCodigo(v); PORTAL.token = j.token; PORTAL.viaLink = false; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token })); } catch (e) { } await portalCarregar(); portalRender(); if (j.trocarSenha) { ACT.ptSenha(); toast('Primeiro acesso: crie uma senha só sua.'); } }
     catch (e) { portalLogin(e.message); }
   },
   async ptSolicitar(v, f) { const j = await portalApi('solicitar', { method: 'POST', body: JSON.stringify({ vendaId: f.dataset.v, parcelaId: f.dataset.p, tipo: 'boleto', obs: v.obs }) }); closeModal(); toast(j.repetida ? 'Você já tinha solicitado este boleto. Aguarde a empresa.' : 'Solicitação enviada. Assim que o boleto for emitido, ele aparece aqui.'); await portalCarregar(); portalRender(); },
-  async ptSenha(v) { if (v.nova !== v.nova2) throw Error('As senhas novas não conferem.'); await portalApi('senha', { method: 'POST', body: JSON.stringify({ atual: v.atual, nova: v.nova }) }); closeModal(); toast('Senha alterada.'); },
+  async ptSenha(v) { if (v.nova !== v.nova2) throw Error('As senhas novas não conferem.'); await portalApi('senha', { method: 'POST', body: JSON.stringify({ atual: v.atual, nova: v.nova }) }); PORTAL.viaLink = false; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: PORTAL.token })); } catch (e) { } closeModal(); toast('Senha salva.'); },
 });
 
 (ehPortal() ? portalBoot : boot)();

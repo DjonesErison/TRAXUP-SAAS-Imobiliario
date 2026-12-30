@@ -2336,7 +2336,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) busc
 document.addEventListener('click', e => { if ($('#sinoPanel') && !e.target.closest('.sinoWrap')) fecharSino(); });
 
 /* ---------- Portais: abrir e enviar o link ao cliente ou ao corretor ---------- */
-const PTL = { tipo: 'cliente', id: '', q: '', acessos: null, senha: '' }; // senha: só a que acabou de ser criada, em memória e só para a pessoa escolhida
+const PTL = { tipo: 'cliente', id: '', q: '', acessos: null, senha: '', link: '' }; // senha: só a que acabou de ser criada, em memória e só para a pessoa escolhida
 const PTL_T = { cliente: { nome: 'Portal do Cliente', url: () => linkPortal() }, corretor: { nome: 'Portal do Corretor', url: () => location.origin + '/corretor' } };
 const portaisBtn = () => podePortal() ? `<button class="themeBtn ptlBtn" data-act="portais" title="Portais do cliente e do corretor" aria-label="Portais do cliente e do corretor">${ic('link')}</button>` : '';
 const ptlPessoas = () => { if (PTL.tipo === 'corretor') return Store.list('corretores').filter(c => c.ativo !== false); const fs = new Set(filiaisUsuario().map(f => f.id)); return Store.list('clientes').filter(c => S.user.perfil !== 'Financeiro' && S.user.perfil !== 'Gerente' || (S.user.filiais || []).includes('*') || fs.has(c.filialId) || Store.list('vendas').some(v => v.clienteId === c.id && fs.has(v.filialId))); };
@@ -2350,7 +2350,7 @@ function ptlAcesso(c) {
 function ptlTexto() {
   const c = ptlPessoa(), cor = PTL.tipo === 'corretor', a = c ? ptlAcesso(c) : {}, cod = S.conta?.codigo;
   const nome = c ? String(c.nome || '').trim().split(' ')[0].toLowerCase().replace(/^./, x => x.toUpperCase()) : '';
-  return `Olá${nome ? ', ' + nome : ''}! ${cor ? 'Este é o seu acesso ao Portal do Corretor' : 'Acompanhe o seu lote pelo Portal do Cliente'}:\n${PTL_T[PTL.tipo].url()}\n${cod ? `\nCódigo da empresa: ${cod}` : ''}${a.ok && a.login ? `\n${cor ? 'Login' : 'E-mail'}: ${a.login}${PTL.senha ? `\nSenha inicial: ${PTL.senha}\n\nNo primeiro acesso, crie uma senha só sua.` : ''}` : ''}\n\n${cor ? 'Lá você vê os lotes livres, faz reservas, monta propostas e acompanha as suas comissões.' : 'Lá você consulta as parcelas, imprime a 2ª via do boleto e vê o contrato e o extrato.'}`;
+  return `Olá${nome ? ', ' + nome : ''}! ${cor ? 'Este é o seu acesso ao Portal do Corretor' : 'Acompanhe o seu lote pelo Portal do Cliente'}:\n${PTL_T[PTL.tipo].url()}${PTL.link ? `#acesso=${PTL.link}\n\nO link entra direto, sem digitar nada. Ele é só seu e vale por 7 dias, até você criar a sua senha.\n\nSe o link não abrir, entre com:` : '\n'}${cod ? `\nCódigo da empresa: ${cod}` : ''}${a.ok && a.login ? `\n${cor ? 'Login' : 'E-mail'}: ${a.login}${PTL.senha ? `\nSenha inicial: ${PTL.senha}` : ''}` : ''}\n\n${cor ? 'Lá você vê os lotes livres, faz reservas, monta propostas e acompanha as suas comissões.' : 'Lá você consulta as parcelas, imprime a 2ª via do boleto e vê o contrato e o extrato.'}`;
 }
 const ptlLista = () => { const q = norm(PTL.q).trim(); if (!q) return ''; const r = ptlPessoas().filter(c => norm(c.nome).includes(q) || (onlyDigits(q).length > 3 && onlyDigits(c.cpf).includes(onlyDigits(q)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); return r.slice(0, 6).map(c => `<button type="button" data-act="ptlEscolher" data-id="${c.id}"><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}</small></button>`).join('') || '<p class="hint">Ninguém encontrado com esse nome.</p>'; };
 function ptlRender() {
@@ -2361,13 +2361,13 @@ function ptlRender() {
   ${c ? `<div class="ptlSel"><div><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}${ptlEmail(c) ? ' · ' + esc(ptlEmail(c)) : ''}</small></div><button type="button" class="sm ghost" data-act="ptlTrocar">Trocar</button></div>
   ${espera || a.ok ? '' : `<div class="notice warn ptlAv"><div>${cor ? 'Este corretor' : 'Este cliente'} ainda não tem acesso liberado e não vai conseguir entrar.${cor ? '' : ' Libere para a senha inicial ir na mensagem.'}</div>${cor ? '<button type="button" class="sm" data-act="go" data-v="corretores">Ir para Corretores</button>' : `<button type="button" class="sm" data-act="portalAcesso" data-id="${c.id}">Liberar acesso</button>`}</div>`}`
   : `<input id="ptlQ" type="search" placeholder="Digite o nome ou o CPF" value="${esc(PTL.q)}" autocomplete="off" aria-label="Buscar pessoa"><div class="ptlRes" id="ptlRes">${ptlLista()}</div>`}
-  ${c && !cor && a.ok ? `<p class="hint">${PTL.senha ? 'A senha inicial vai na mensagem. Confira se o número é mesmo do cliente.' : `A senha não vai na mensagem, porque o sistema não a guarda. <button type="button" class="ptlLk" data-act="portalAcesso" data-id="${c.id}">Criar nova senha e enviar</button>`}</p>` : ''}
+  ${c && !cor && a.ok ? `<p class="hint">${PTL.senha ? 'Quem abrir o link da mensagem entra direto. Confira se o número é mesmo do cliente.' : `A senha não vai na mensagem, porque o sistema não a guarda. <button type="button" class="ptlLk" data-act="portalAcesso" data-id="${c.id}">Criar nova senha e enviar</button>`}</p>` : ''}
   <label class="ptlMsg">Mensagem<textarea id="ptlTxt" rows="8">${esc(ptlTexto())}</textarea></label>
   <div class="formActions"><button type="button" data-act="ptlCopiar">${ic('copy')}Copiar mensagem</button><button type="button" data-act="ptlEmail">${ic('mail')}E-mail</button><button type="button" class="primary" data-act="ptlWhats">${ic('send')}WhatsApp</button></div>`;
   $('#ptlQ')?.addEventListener('input', e => { PTL.q = e.target.value; $('#ptlRes').innerHTML = ptlLista(); });
 }
-async function abrirPortais(id = '', senha = '') {
-  Object.assign(PTL, { tipo: 'cliente', id, q: '', acessos: null, senha });
+async function abrirPortais(id = '', senha = '', link = '') {
+  Object.assign(PTL, { tipo: 'cliente', id, q: '', acessos: null, senha, link: link || '' });
   modal(`${mHead('Portais', 'Abrir ou enviar o link')}<div class="modalBody" id="ptlBox"></div>`, 'narrow'); ptlRender();
   try { const r = await fetch('api/portal-admin/acessos', { headers: Store.authH(), cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw Error(j.error); PTL.acessos = j.acessos; if (PTL.id) ptlRender(); } catch (e) { toast(e.message || 'Não foi possível consultar os acessos.', true); }
 }
@@ -3743,9 +3743,9 @@ const ACT = {
   limparPainelParc: () => { Object.assign(S.f, { pini: '', pfim: '', ppini: '', ppfim: '' }); renderView(); },
   portalAcesso: el => abrirAcessoPortal(el.dataset.id),
   portais: () => { document.body.classList.remove('navOpen'); abrirPortais(); },
-  ptlTipo: el => { Object.assign(PTL, { tipo: el.dataset.t, id: '', q: '', senha: '' }); ptlRender(); },
-  ptlEscolher: el => { PTL.id = el.dataset.id; PTL.senha = ''; ptlRender(); },
-  ptlTrocar: () => { PTL.id = ''; PTL.senha = ''; ptlRender(); $('#ptlQ')?.focus(); },
+  ptlTipo: el => { Object.assign(PTL, { tipo: el.dataset.t, id: '', q: '', senha: '', link: '' }); ptlRender(); },
+  ptlEscolher: el => { PTL.id = el.dataset.id; PTL.senha = PTL.link = ''; ptlRender(); },
+  ptlTrocar: () => { PTL.id = ''; PTL.senha = PTL.link = ''; ptlRender(); $('#ptlQ')?.focus(); },
   ptlCopiar: () => copiar($('#ptlTxt').value),
   ptlEmail: () => { location.href = `mailto:${encodeURIComponent(ptlEmail(ptlPessoa()))}?subject=${encodeURIComponent(PTL_T[PTL.tipo].nome)}&body=${encodeURIComponent($('#ptlTxt').value)}`; },
   ptlWhats: () => ptlWhats(),
@@ -3920,7 +3920,7 @@ const FORMS = {
   async emailTeste(v) { const r = await fetch('api/email/teste', { method: 'POST', headers: { 'Content-Type': 'application/json', ...Store.authH() }, body: JSON.stringify({ para: v.para }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'Falha no envio.'); toast('E-mail de teste enviado para ' + v.para + '.'); },
   async esqueci(v, f) { const r = await fetch('/api/senha/esqueci', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v.email, tipo: f.dataset.modo, codigo: v.codigo || '' }) }); lembrarCodigo(v); const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'Não foi possível enviar agora.'); telaEsqueci(f.dataset.modo, v.email); },
   async redefinir(v, f) { if (v.nova !== v.nova2) throw Error('As duas senhas não são iguais.'); if (v.nova.length < 6) throw Error('A senha precisa ter 6 caracteres ou mais.'); const r = await fetch('/api/senha/redefinir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: f.dataset.t, nova: v.nova }) }); const j = await r.json().catch(() => ({})); if (!r.ok) return telaRedefinir(f.dataset.modo, f.dataset.t, j.error || 'Não foi possível salvar.'); telaSenhaRedefinida(f.dataset.modo); },
-  async portalAcesso(v, f) { const enviar = f.dataset.enviar; delete f.dataset.enviar; const r = await fetch('api/portal-admin/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', ...Store.authH() }, body: JSON.stringify({ clienteId: f.dataset.id, email: v.email, senha: v.senha, ativo: !!v.ativo }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'Não foi possível salvar.'); closeModal(); toast('Acesso ao painel salvo.'); if (enviar) abrirPortais(f.dataset.id, v.senha); },
+  async portalAcesso(v, f) { const enviar = f.dataset.enviar; delete f.dataset.enviar; const r = await fetch('api/portal-admin/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', ...Store.authH() }, body: JSON.stringify({ clienteId: f.dataset.id, email: v.email, senha: v.senha, ativo: !!v.ativo }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'Não foi possível salvar.'); closeModal(); toast('Acesso ao painel salvo.'); if (enviar) abrirPortais(f.dataset.id, v.senha, j.link); },
   async hook(v, f) { if (!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+/.test(v.url.trim())) throw Error('URL de webhook do Discord inválida.'); const h = Store.get('webhooks', f.dataset.id) || {}; Object.assign(h, { nome: v.nome, filialId: v.filialId, url: v.url.trim(), avisosPortal: !!v.avisosPortal }); await Store.put('webhooks', h); closeModal(); toast('Canal salvo.'); renderView(); },
   async modeloDiscord(v) { const m = await Store.put('modelos', { tipo: 'discord', nome: v.nome, filialId: filialPadrao(), conteudo: S.discord.texto }); S.discord.modelo = 'salvo:' + m.id; closeModal(); toast('Modelo salvo.'); renderView(); },
   async distrato(x, f) {
@@ -4134,7 +4134,7 @@ const ehPortal = () => /^\/(painel-cliente|cliente)(\/|$)/.test(location.pathnam
 async function portalApi(rota, opt = {}) {
   const r = await fetch('/api/portal/' + rota, { ...opt, headers: { 'Content-Type': 'application/json', ...(PORTAL.token ? { Authorization: 'Bearer ' + PORTAL.token } : {}), ...(opt.headers || {}) }, cache: 'no-store' });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && rota !== 'login') { portalSair(true); throw Error(j.error || 'Sessão expirada.'); }
+  if (r.status === 401 && rota !== 'login' && rota !== 'entrar') { portalSair(true); throw Error(j.error || 'Sessão expirada.'); }
   if (!r.ok) throw Error(j.error || 'Não foi possível concluir a operação.');
   return j;
 }
@@ -4145,7 +4145,14 @@ async function portalBoot() {
   Store.mode = 'portal';
   try { const r = await fetch('/api/status', { cache: 'no-store' }); if (r.ok) Store.serverStatus = await r.json(); } catch (e) { }
   if (/\/redefinir-senha\/?$/.test(location.pathname)) { const t = tokenDaUrl(); history.replaceState(null, '', '/painel-cliente'); return t ? telaRedefinir('cliente', t) : portalLogin('Link de redefinição inválido.'); }
-  try { const s = JSON.parse(sessionStorage.getItem('traxup_portal') || 'null'); if (s?.token) { PORTAL.token = s.token; await portalCarregar(); return portalRender(); } } catch (e) { PORTAL.token = null; }
+  // link enviado pela empresa (#acesso=…): depois do # nada vai para o servidor nem para os registros de acesso
+  const lk = location.hash.match(/^#acesso=(([a-z0-9]{2,20})\.[a-f0-9]{48})$/);
+  if (lk) {
+    history.replaceState(null, '', '/painel-cliente'); lembrarCodigo({ codigo: lk[2] });
+    try { const j = await portalApi('entrar', { method: 'POST', body: JSON.stringify({ token: lk[1] }) }); lembrar('traxup_portal_email', j.email, true); PORTAL.token = j.token; PORTAL.viaLink = true; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token, viaLink: true })); } catch (e) { } await portalCarregar(); portalRender(); ACT.ptSenha(); return; }
+    catch (e) { PORTAL.token = null; return portalLogin(e.message); }
+  }
+  try { const s = JSON.parse(sessionStorage.getItem('traxup_portal') || 'null'); if (s?.token) { PORTAL.token = s.token; PORTAL.viaLink = !!s.viaLink; await portalCarregar(); return portalRender(); } } catch (e) { PORTAL.token = null; }
   portalLogin();
 }
 
@@ -4171,7 +4178,7 @@ async function portalCarregar() {
 
 function portalSair(expirou = false) {
   if (PORTAL.token && !expirou) fetch('/api/portal/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + PORTAL.token } }).catch(() => { });
-  PORTAL.token = null; PORTAL.dados = null; try { sessionStorage.removeItem('traxup_portal'); } catch (e) { }
+  PORTAL.token = null; PORTAL.dados = null; PORTAL.viaLink = false; try { sessionStorage.removeItem('traxup_portal'); } catch (e) { }
   portalLogin(expirou ? 'Sua sessão terminou. Entre novamente.' : '');
 }
 
@@ -4282,15 +4289,15 @@ Object.assign(ACT, {
   ptBoleto: el => { const b = Store.get('boletos', el.dataset.id); modal(`${mHead('2ª via do boleto', 'Vencimento ' + dataBR(b.venc) + ' · ' + brl(b.valor))}<div class="modalBody"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><code class="k" style="font-size:14px;padding:6px 10px">${esc(b.linha)}</code><button class="sm" data-act="copyTxt" data-t="${esc(onlyDigits(b.linha))}">${ic('copy')}Copiar linha digitável</button><span class="spacer"></span><button class="sm primary" data-act="ptImprimirBoleto" data-id="${b.id}">${ic('down')}Imprimir boleto</button></div><div style="border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto">${htmlBoleto(b)}</div></div>`, 'wide'); },
   ptImprimirBoleto: el => imprimirHTML(docBoleto(Store.get('boletos', el.dataset.id)), 'boleto.html'),
   ptSolicitar: el => { const v = Store.get('vendas', el.dataset.v), p = v.parcelas.find(x => x.id === el.dataset.p); modal(`${mHead('Solicitar boleto', p.tipo + ' ' + p.ref + ' · vence ' + dataBR(p.venc))}<form class="modalBody" data-form="ptSolicitar" data-v="${v.id}" data-p="${p.id}"><p>A empresa vai emitir o boleto desta parcela de <b>${brl(saldoParcela(p))}</b> e ele aparecerá aqui no painel para você imprimir.</p><label>Observação (opcional)<textarea name="obs" rows="3" maxlength="500" placeholder="Ex.: prefiro pagar no dia 20"></textarea></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Enviar solicitação</button></div></form>`, 'narrow'); },
-  ptSenha: () => modal(`${mHead('Segurança', 'Alterar senha')}<form class="modalBody" data-form="ptSenha"><label>Senha atual<input name="atual" type="password" required autocomplete="current-password"></label><label>Nova senha (mín. 6)<input name="nova" type="password" minlength="6" required autocomplete="new-password"></label><label>Repita a nova senha<input name="nova2" type="password" minlength="6" required autocomplete="new-password"></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Salvar</button></div></form>`, 'narrow'),
+  ptSenha: () => modal(`${PORTAL.viaLink ? mHead('Primeiro acesso', 'Crie a sua senha') : mHead('Segurança', 'Alterar senha')}<form class="modalBody" data-form="ptSenha">${PORTAL.viaLink ? '<p class="muted" style="margin:0 0 10px">Escolha uma senha só sua. Nas próximas vezes, entre com o seu e-mail e essa senha.</p>' : '<label>Senha atual<input name="atual" type="password" required autocomplete="current-password"></label>'}<label>Nova senha (mín. 6)<input name="nova" type="password" minlength="6" required autocomplete="new-password"></label><label>Repita a nova senha<input name="nova2" type="password" minlength="6" required autocomplete="new-password"></label><div class="formActions"><button type="button" data-act="closeModal">Cancelar</button><button class="primary">Salvar</button></div></form>`, 'narrow'),
 });
 Object.assign(FORMS, {
   async portalLogin(v) {
-    try { const j = await portalApi('login', { method: 'POST', body: JSON.stringify({ email: v.email, senha: v.senha, codigo: v.codigo || '' }) }); lembrar('traxup_portal_email', v.email, !!v.lembrar); lembrarCodigo(v); PORTAL.token = j.token; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token })); } catch (e) { } await portalCarregar(); portalRender(); if (j.trocarSenha) { ACT.ptSenha(); toast('Primeiro acesso: crie uma senha só sua.'); } }
+    try { const j = await portalApi('login', { method: 'POST', body: JSON.stringify({ email: v.email, senha: v.senha, codigo: v.codigo || '' }) }); lembrar('traxup_portal_email', v.email, !!v.lembrar); lembrarCodigo(v); PORTAL.token = j.token; PORTAL.viaLink = false; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: j.token })); } catch (e) { } await portalCarregar(); portalRender(); if (j.trocarSenha) { ACT.ptSenha(); toast('Primeiro acesso: crie uma senha só sua.'); } }
     catch (e) { portalLogin(e.message); }
   },
   async ptSolicitar(v, f) { const j = await portalApi('solicitar', { method: 'POST', body: JSON.stringify({ vendaId: f.dataset.v, parcelaId: f.dataset.p, tipo: 'boleto', obs: v.obs }) }); closeModal(); toast(j.repetida ? 'Você já tinha solicitado este boleto. Aguarde a empresa.' : 'Solicitação enviada. Assim que o boleto for emitido, ele aparece aqui.'); await portalCarregar(); portalRender(); },
-  async ptSenha(v) { if (v.nova !== v.nova2) throw Error('As senhas novas não conferem.'); await portalApi('senha', { method: 'POST', body: JSON.stringify({ atual: v.atual, nova: v.nova }) }); closeModal(); toast('Senha alterada.'); },
+  async ptSenha(v) { if (v.nova !== v.nova2) throw Error('As senhas novas não conferem.'); await portalApi('senha', { method: 'POST', body: JSON.stringify({ atual: v.atual, nova: v.nova }) }); PORTAL.viaLink = false; try { sessionStorage.setItem('traxup_portal', JSON.stringify({ token: PORTAL.token })); } catch (e) { } closeModal(); toast('Senha salva.'); },
 });
 
 (ehPortal() ? portalBoot : boot)();

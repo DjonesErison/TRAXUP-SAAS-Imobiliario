@@ -285,6 +285,18 @@ async function rotaPortal(req, res, p, ip) {
     return send(res, 200, { token: novaSessaoCliente(cid), trocarSenha: !!a.trocarSenha });
     });
   }
+  // link de acesso enviado ao cliente: entra direto, por 7 dias e só enquanto ele não criar a própria senha
+  if (p === '/api/portal/entrar' && req.method === 'POST') {
+    if (limitarLogin('portal-link:' + ip)) return send(res, 429, { error: 'Muitas tentativas. Aguarde 15 minutos.' });
+    const { token } = await readJSON(req, 1e4); const m = String(token || '').match(/^([a-z0-9]{2,20})\.[a-f0-9]{48}$/); const venceu = { error: 'Este link venceu ou você já criou a sua senha. Entre com o e-mail e a senha.' }; if (!m) return send(res, 401, venceu);
+    return naBaseDoCodigo(res, m[1], () => {
+      const h = crypto.createHash('sha256').update(token).digest('hex'); const cid = Object.keys(db.portal).find(k => db.portal[k].link && safeEq(db.portal[k].link.hash, h)); const a = cid && db.portal[cid];
+      if (!a || a.ativo === false || !a.trocarSenha || a.link.exp < Date.now() || !db.clientes[cid]) return send(res, 401, venceu);
+      if (!a.ultimoAcesso) notificar('acesso', db.clientes[cid], 'acessou o painel do cliente pela primeira vez');
+      a.ultimoAcesso = new Date().toISOString(); persist(); tentativas.delete('portal-link:' + ip); const t = novaSessaoCliente(cid); sessions.get(t).viaLink = true; saveSessions();
+      return send(res, 200, { token: t, email: a.email, trocarSenha: true });
+    });
+  }
   const ses = clienteDa(req); if (!ses) return send(res, 401, { error: 'Sessão expirada. Entre novamente.' });
   if (p === '/api/portal/mercado' && req.method === 'GET') return send(res, 200, await dadosMercado(false), { 'Cache-Control': 'no-store' });
   { const mP = p.match(/^\/api\/portal\/contrato\/([A-Za-z0-9_.:@+~-]{1,120})(\/pdf)?$/);
@@ -305,9 +317,10 @@ async function rotaPortal(req, res, p, ip) {
   if (p === '/api/portal/dados' && req.method === 'GET') return send(res, 200, dadosPortal(ses.c.id), { 'Cache-Control': 'no-store' });
   if (p === '/api/portal/logout') { sessions.delete(ses.t); saveSessions(); return send(res, 200, { ok: true }); }
   if (p === '/api/portal/senha' && req.method === 'POST') {
-    const { atual, nova } = await readJSON(req, 1e4); if (!safeEq(pbkdf2(String(atual || ''), ses.a.salt), ses.a.hash)) return send(res, 400, { error: 'Senha atual incorreta.' });
+    const { atual, nova } = await readJSON(req, 1e4); const primeira = sessions.get(ses.t)?.viaLink && ses.a.trocarSenha; // quem entrou pelo link cria a primeira senha sem digitar a inicial
+    if (!primeira && !safeEq(pbkdf2(String(atual || ''), ses.a.salt), ses.a.hash)) return send(res, 400, { error: 'Senha atual incorreta.' });
     if (String(nova || '').length < 6) return send(res, 400, { error: 'A nova senha precisa ter 6 caracteres ou mais.' });
-    ses.a.salt = crypto.randomBytes(16).toString('hex'); ses.a.hash = pbkdf2(String(nova), ses.a.salt); delete ses.a.trocarSenha; persist(); notificar('senha', ses.c, 'alterou a senha do painel'); return send(res, 200, { ok: true });
+    ses.a.salt = crypto.randomBytes(16).toString('hex'); ses.a.hash = pbkdf2(String(nova), ses.a.salt); delete ses.a.trocarSenha; delete ses.a.link; persist(); notificar('senha', ses.c, 'alterou a senha do painel'); return send(res, 200, { ok: true });
   }
   if (p === '/api/portal/solicitar' && req.method === 'POST') {
     const { vendaId, parcelaId, tipo = 'boleto', obs = '' } = await readJSON(req, 1e4);
@@ -332,12 +345,12 @@ function rotaPortalAdmin(req, res, p, user) {
     if (remover) { delete db.portal[clienteId]; for (const [t, s] of sessions) if (s.tipo === 'cliente' && s.clienteId === clienteId && (s.tn || TENANT_PADRAO) === atual().codigo) sessions.delete(t); saveSessions(); persist(); return send(res, 200, { ok: true }); }
     const e = String(email || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return send(res, 400, { error: 'Informe um e-mail válido.' });
     const outro = Object.keys(db.portal).find(k => k !== clienteId && db.portal[k].email === e); if (outro) return send(res, 400, { error: 'Este e-mail já dá acesso ao painel de outro cliente (' + (db.clientes[outro]?.nome || outro) + ').' });
-    const a = db.portal[clienteId] || { criadoEm: new Date().toISOString() };
-    if (senha) { if (String(senha).length < 6) return send(res, 400, { error: 'A senha precisa ter 6 caracteres ou mais.' }); a.salt = crypto.randomBytes(16).toString('hex'); a.hash = pbkdf2(String(senha), a.salt); a.trocarSenha = true; }
+    let link = ''; const a = db.portal[clienteId] || { criadoEm: new Date().toISOString() };
+    if (senha) { if (String(senha).length < 6) return send(res, 400, { error: 'A senha precisa ter 6 caracteres ou mais.' }); a.salt = crypto.randomBytes(16).toString('hex'); a.hash = pbkdf2(String(senha), a.salt); a.trocarSenha = true; link = atual().codigo + '.' + crypto.randomBytes(24).toString('hex'); a.link = { hash: crypto.createHash('sha256').update(link).digest('hex'), exp: Date.now() + 7 * 864e5 }; }
     if (!a.hash) return send(res, 400, { error: 'Defina uma senha inicial para o cliente.' });
     Object.assign(a, { email: e, ativo: !!ativo, atualizadoPor: user.nome, atualizadoEm: new Date().toISOString() }); db.portal[clienteId] = a;
     if (!a.ativo) for (const [t, s] of sessions) if (s.tipo === 'cliente' && s.clienteId === clienteId && (s.tn || TENANT_PADRAO) === atual().codigo) sessions.delete(t);
-    persist(); return send(res, 200, { ok: true });
+    persist(); return send(res, 200, { ok: true, ...(link && a.ativo ? { link } : {}) }, { 'Cache-Control': 'no-store' });
   });
   return send(res, 404, { error: 'Rota não encontrada.' });
 }
