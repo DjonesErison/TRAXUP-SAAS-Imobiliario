@@ -14,6 +14,7 @@ const ICON = {
   building: 'M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 8h2m4 0h2M8 12h2m4 0h2', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7 7 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7 7 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', plus: 'M12 5v14M5 12h14', x: 'M18 6 6 18M6 6l12 12', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3', logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9', menu: 'M3 6h18M3 12h18M3 18h18', down: 'M12 3v12m-5-5 5 5 5-5M5 21h14', upload: 'M12 21V9m-5 5 5-5 5 5M5 3h14', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', check: 'M20 6 9 17l-5-5', chev: 'm9 6 6 6-6 6'
 };
+ICON.link = 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1';
 ICON.chat = 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5';
 const ic = (n, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n] || ''}"/></svg>`;
 const LOGO_MARK = `<img class="logoMark" src="${LOGO_ICON}" alt="">`;
@@ -169,9 +170,9 @@ function render() {
   if (!S.user) return telaLogin();
   if (!pode(S.user, S.view)) S.view = 'mapa';
   const fs = filiaisUsuario(); const nav = MENU.map(([g, items]) => { const its = items.filter(([k]) => pode(S.user, k)); return its.length ? `<div class="navGroup">${g}</div>` + its.map(([k, t, i]) => `<button class="${S.view === k ? 'active' : ''}" data-act="go" data-v="${k}" title="${esc(t)}">${ic(i)}<span class="navTxt">${t}</span></button>`).join('') : ''; }).join('');
-  $('#app').innerHTML = `<div class="shell"><div class="navFundo" data-act="fecharNav"></div><aside><button type="button" class="navFechar" data-act="fecharNav" aria-label="Fechar menu">${ic('x')}</button><img class="brandMini" alt="TRAXUP" src="${document.querySelector('link[rel=icon]')?.href || ''}"><div class="brand">${LOGO_MARCA()}</div><div class="brandLine"></div><nav>${nav}</nav><div class="asideFoot">Tecnologia que impulsiona negócios<br>${esc(Store.label())}</div></aside>
+  $('#app').innerHTML = `<div class="shell"><div class="navFundo" data-act="fecharNav"></div><aside><button type="button" class="navFechar" data-act="fecharNav" aria-label="Fechar menu">${ic('x')}</button><img class="brandMini" alt="TRAXUP" src="${document.querySelector('link[rel=icon]')?.href || ''}"><div class="brand">${LOGO_MARCA()}</div><div class="brandLine"></div><nav>${nav}</nav>${podePortal() ? `<button type="button" class="ptlMenu" data-act="portais">${ic('link')}Portais do cliente e do corretor</button>` : ''}<div class="asideFoot">Tecnologia que impulsiona negócios<br>${esc(Store.label())}</div></aside>
   <main><div class="topbar"><button class="menuToggle ghost" data-act="toggleNav" title="Mostrar/ocultar o menu" aria-label="Mostrar ou ocultar o menu">${ic('menu')}</button><div class="title"><div class="eyebrow">TRAXUP / ${esc(TITULOS[S.view] || '')}</div><h1>${esc(TITULOS[S.view] || '')}</h1></div>
-  <button class="sm orgBtn ${LAY.edit ? 'on' : ''}" data-act="organizar" title="Arrastar, esconder e reorganizar os cards desta tela">${ic('grid')}${LAY.edit ? 'Organizando…' : 'Organizar'}</button>${VIEWS_SEM_EXPORT.has(S.view) ? '' : `<div class="expBtns"><button class="sm" data-act="exportar" data-f="xls" title="Exportar esta tela para Excel">${ic('down')}Excel</button><button class="sm" data-act="exportar" data-f="pdf" title="Exportar esta tela em PDF">${ic('down')}PDF</button></div>`}${sinoHTML()}<button class="themeBtn" data-act="tema" title="${document.body.classList.contains('dark') ? 'Mudar para tema claro' : 'Mudar para tema escuro'}" aria-label="Alternar tema claro/escuro">${ic(document.body.classList.contains('dark') ? 'sun' : 'moon')}</button><div class="userChip"><div class="avatar">${esc((S.user.nome || '?')[0].toUpperCase())}</div><div><b>${esc(S.user.nome)}</b><br><span class="muted">${esc(S.user.perfil)}</span></div><button class="ghost" data-act="sair" title="Sair">${ic('logout')}</button></div></div>
+  <button class="sm orgBtn ${LAY.edit ? 'on' : ''}" data-act="organizar" title="Arrastar, esconder e reorganizar os cards desta tela">${ic('grid')}${LAY.edit ? 'Organizando…' : 'Organizar'}</button>${VIEWS_SEM_EXPORT.has(S.view) ? '' : `<div class="expBtns"><button class="sm" data-act="exportar" data-f="xls" title="Exportar esta tela para Excel">${ic('down')}Excel</button><button class="sm" data-act="exportar" data-f="pdf" title="Exportar esta tela em PDF">${ic('down')}PDF</button></div>`}${portaisBtn()}${sinoHTML()}<button class="themeBtn" data-act="tema" title="${document.body.classList.contains('dark') ? 'Mudar para tema claro' : 'Mudar para tema escuro'}" aria-label="Alternar tema claro/escuro">${ic(document.body.classList.contains('dark') ? 'sun' : 'moon')}</button><div class="userChip"><div class="avatar">${esc((S.user.nome || '?')[0].toUpperCase())}</div><div><b>${esc(S.user.nome)}</b><br><span class="muted">${esc(S.user.perfil)}</span></div><button class="ghost" data-act="sair" title="Sair">${ic('logout')}</button></div></div>
   ${S.conta?.demo ? `<div class="notice warn" style="margin:0 24px;border-radius:0 0 10px 10px">${ic('alert')}<b>Ambiente de demonstração.</b> Os dados são fictícios e podem ser restaurados a qualquer momento.</div>` : ''}<div class="content" id="content"></div></main></div>`;
   renderView();
 }
@@ -1009,6 +1010,46 @@ setInterval(() => { if (!document.hidden) buscarNotificacoes(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) buscarNotificacoes(); });
 document.addEventListener('click', e => { if ($('#sinoPanel') && !e.target.closest('.sinoWrap')) fecharSino(); });
 
+/* ---------- Portais: abrir e enviar o link ao cliente ou ao corretor ---------- */
+const PTL = { tipo: 'cliente', id: '', q: '', acessos: null, senha: '' }; // senha: só a que acabou de ser criada, em memória e só para a pessoa escolhida
+const PTL_T = { cliente: { nome: 'Portal do Cliente', url: () => linkPortal() }, corretor: { nome: 'Portal do Corretor', url: () => location.origin + '/corretor' } };
+const portaisBtn = () => podePortal() ? `<button class="themeBtn ptlBtn" data-act="portais" title="Portais do cliente e do corretor" aria-label="Portais do cliente e do corretor">${ic('link')}</button>` : '';
+const ptlPessoas = () => { if (PTL.tipo === 'corretor') return Store.list('corretores').filter(c => c.ativo !== false); const fs = new Set(filiaisUsuario().map(f => f.id)); return Store.list('clientes').filter(c => S.user.perfil !== 'Financeiro' && S.user.perfil !== 'Gerente' || (S.user.filiais || []).includes('*') || fs.has(c.filialId) || Store.list('vendas').some(v => v.clienteId === c.id && fs.has(v.filialId))); };
+const ptlPessoa = () => PTL.id ? Store.get(PTL.tipo === 'corretor' ? 'corretores' : 'clientes', PTL.id) : null;
+const ptlEmail = c => String(c?.email || '').split(/[;,\s]+/).filter(Boolean)[0] || '';
+// situação do acesso; a senha só vai na mensagem logo depois de criada (o servidor guarda apenas o hash)
+function ptlAcesso(c) {
+  if (PTL.tipo === 'corretor') { const u = c.usuarioId && Store.get('usuarios', c.usuarioId); return { ok: acessoCor(c) === 'Liberado', login: u?.login || '' }; }
+  const a = (PTL.acessos || []).find(x => x.clienteId === c.id); return { ok: !!a?.ativo, login: a?.email || '' };
+}
+function ptlTexto() {
+  const c = ptlPessoa(), cor = PTL.tipo === 'corretor', a = c ? ptlAcesso(c) : {}, cod = S.conta?.codigo;
+  const nome = c ? String(c.nome || '').trim().split(' ')[0].toLowerCase().replace(/^./, x => x.toUpperCase()) : '';
+  return `Olá${nome ? ', ' + nome : ''}! ${cor ? 'Este é o seu acesso ao Portal do Corretor' : 'Acompanhe o seu lote pelo Portal do Cliente'}:\n${PTL_T[PTL.tipo].url()}\n${cod ? `\nCódigo da empresa: ${cod}` : ''}${a.ok && a.login ? `\n${cor ? 'Login' : 'E-mail'}: ${a.login}${PTL.senha ? `\nSenha inicial: ${PTL.senha}\n\nNo primeiro acesso, crie uma senha só sua.` : ''}` : ''}\n\n${cor ? 'Lá você vê os lotes livres, faz reservas, monta propostas e acompanha as suas comissões.' : 'Lá você consulta as parcelas, imprime a 2ª via do boleto e vê o contrato e o extrato.'}`;
+}
+const ptlLista = () => { const q = norm(PTL.q).trim(); if (!q) return ''; const r = ptlPessoas().filter(c => norm(c.nome).includes(q) || (onlyDigits(q).length > 3 && onlyDigits(c.cpf).includes(onlyDigits(q)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); return r.slice(0, 6).map(c => `<button type="button" data-act="ptlEscolher" data-id="${c.id}"><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}</small></button>`).join('') || '<p class="hint">Ninguém encontrado com esse nome.</p>'; };
+function ptlRender() {
+  const box = $('#ptlBox'); if (!box) return; const t = PTL_T[PTL.tipo], cor = PTL.tipo === 'corretor', c = ptlPessoa(), a = c && ptlAcesso(c), espera = c && !cor && !PTL.acessos;
+  box.innerHTML = `${pode(S.user, 'corretores') ? `<div class="rjSeg ptlSeg">${Object.keys(PTL_T).map(k => `<button type="button" class="${PTL.tipo === k ? 'on' : ''}" data-act="ptlTipo" data-t="${k}">${k === 'cliente' ? 'Cliente' : 'Corretor'}</button>`).join('')}</div>` : ''}
+  <div class="ptlLink"><span>${esc(t.url().replace(/^https?:\/\//, ''))}</span><button type="button" class="sm" data-act="copyTxt" data-t="${esc(t.url())}">${ic('copy')}Copiar</button><a class="btnA sm" href="${esc(t.url())}" target="_blank" rel="noopener">${ic('arrow')}Abrir</a></div>
+  <h3 class="ptlH">Enviar para ${cor ? 'um corretor' : 'um cliente'}</h3>
+  ${c ? `<div class="ptlSel"><div><b>${esc(c.nome)}</b><small>${esc(c.whatsapp || c.telefone || 'sem telefone')}${ptlEmail(c) ? ' · ' + esc(ptlEmail(c)) : ''}</small></div><button type="button" class="sm ghost" data-act="ptlTrocar">Trocar</button></div>
+  ${espera || a.ok ? '' : `<div class="notice warn ptlAv"><div>${cor ? 'Este corretor' : 'Este cliente'} ainda não tem acesso liberado e não vai conseguir entrar.${cor ? '' : ' Libere para a senha inicial ir na mensagem.'}</div>${cor ? '<button type="button" class="sm" data-act="go" data-v="corretores">Ir para Corretores</button>' : `<button type="button" class="sm" data-act="portalAcesso" data-id="${c.id}">Liberar acesso</button>`}</div>`}`
+  : `<input id="ptlQ" type="search" placeholder="Digite o nome ou o CPF" value="${esc(PTL.q)}" autocomplete="off" aria-label="Buscar pessoa"><div class="ptlRes" id="ptlRes">${ptlLista()}</div>`}
+  ${c && !cor && a.ok ? `<p class="hint">${PTL.senha ? 'A senha inicial vai na mensagem. Confira se o número é mesmo do cliente.' : `A senha não vai na mensagem, porque o sistema não a guarda. <button type="button" class="ptlLk" data-act="portalAcesso" data-id="${c.id}">Criar nova senha e enviar</button>`}</p>` : ''}
+  <label class="ptlMsg">Mensagem<textarea id="ptlTxt" rows="8">${esc(ptlTexto())}</textarea></label>
+  <div class="formActions"><button type="button" data-act="ptlCopiar">${ic('copy')}Copiar mensagem</button><button type="button" data-act="ptlEmail">${ic('mail')}E-mail</button><button type="button" class="primary" data-act="ptlWhats">${ic('send')}WhatsApp</button></div>`;
+  $('#ptlQ')?.addEventListener('input', e => { PTL.q = e.target.value; $('#ptlRes').innerHTML = ptlLista(); });
+}
+async function abrirPortais(id = '', senha = '') {
+  Object.assign(PTL, { tipo: 'cliente', id, q: '', acessos: null, senha });
+  modal(`${mHead('Portais', 'Abrir ou enviar o link')}<div class="modalBody" id="ptlBox"></div>`, 'narrow'); ptlRender();
+  try { const r = await fetch('api/portal-admin/acessos', { headers: Store.authH(), cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw Error(j.error); PTL.acessos = j.acessos; if (PTL.id) ptlRender(); } catch (e) { toast(e.message || 'Não foi possível consultar os acessos.', true); }
+}
+// noopener: sem ele a aba nova herdaria a sessão da equipe
+const ptlAbrir = url => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
+function ptlWhats() { const c = ptlPessoa(); let n = onlyDigits(c?.whatsapp || c?.telefone || ''); if (n.length === 10 || n.length === 11) n = '55' + n; if (n.length < 12) { if (c) toast('Sem WhatsApp no cadastro: escolha o contato na próxima tela.'); n = ''; } ptlAbrir(`https://wa.me/${n}?text=${encodeURIComponent($('#ptlTxt').value)}`); }
+
 /* ---------- Painel do cliente: acesso (equipe) ---------- */
 const podePortal = () => Store.mode === 'server' && ['Administrador', 'Suporte', 'Gerente', 'Financeiro'].includes(S.user?.perfil);
 const linkPortal = () => location.origin + '/painel-cliente';
@@ -1023,7 +1064,7 @@ async function abrirAcessoPortal(cid) {
   <label>${a ? 'Nova senha (deixe em branco para manter)' : 'Senha inicial'}<input name="senha" ${a ? '' : 'required'} minlength="6" value="${a ? '' : sugerida}" autocomplete="off"></label><label class="check" style="align-self:end"><input type="checkbox" name="ativo" ${!a || a.ativo ? 'checked' : ''}> Acesso liberado</label></div>
   <label>Link do painel<div style="display:flex;gap:8px"><input readonly value="${esc(linkPortal())}"><button type="button" class="sm" data-act="copyTxt" data-t="${esc(linkPortal())}">${ic('copy')}Copiar</button></div></label>
   <p class="hint">No primeiro acesso o cliente é convidado a trocar a senha.</p>
-  <div class="formActions">${a ? `<button type="button" class="danger" data-act="portalRemover" data-id="${cid}">Remover acesso</button>` : ''}<span class="spacer"></span><button type="button" data-act="closeModal">Cancelar</button><button type="button" data-act="portalMensagem" data-id="${cid}">${ic('copy')}Copiar mensagem p/ cliente</button><button class="primary">Salvar acesso</button></div></form>`, 'narrow');
+  <div class="formActions">${a ? `<button type="button" class="danger" data-act="portalRemover" data-id="${cid}">Remover acesso</button>` : ''}<span class="spacer"></span><button type="button" data-act="closeModal">Cancelar</button><button>Salvar acesso</button><button type="button" class="primary" data-act="portalEnviar">${ic('send')}Salvar e enviar</button></div></form>`, 'narrow');
 }
 
 /* ---------- Conciliação bancária ---------- */

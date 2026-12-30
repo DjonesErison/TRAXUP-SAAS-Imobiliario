@@ -829,3 +829,15 @@ th.ordAsc,th.ordDesc{color:var(--navy)}body.dark th.ordAsc,body.dark th.ordDesc{
 .asPensa{display:flex;gap:5px}.asPensa i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:asP 1s infinite}.asPensa i:nth-child(2){animation-delay:.15s}.asPensa i:nth-child(3){animation-delay:.3s}@keyframes asP{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.asPensa i{animation:none}}
 @media (max-width:700px){.asCard{height:calc(100dvh - 150px)}.asLista{padding:14px}.asM{max-width:100%}.asProp th:nth-child(4),.asProp td:nth-child(4){display:none}.asAcoes button{flex:1;justify-content:center}}
+
+/* Portais: abrir e enviar o link */
+.ptlSeg{margin-bottom:12px}.ptlLink{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13.5px}
+.ptlLink>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptlLink .btnA{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap}.ptlLink .btnA:hover{background:var(--hover)}
+.ptlH{margin:18px 0 8px;font-size:15px}.ptlRes{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.ptlRes button{justify-content:space-between;text-align:left;width:100%;padding:9px 12px;white-space:normal}.ptlRes small,.ptlSel small{color:var(--muted);font-weight:400}
+.ptlSel{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--blue);border-radius:10px;background:var(--blue-3)}.ptlSel>div{flex:1;min-width:0}.ptlSel b,.ptlSel small{display:block}
+.ptlAv{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:13px}.ptlAv>div{flex:1}.ptlMsg{margin-top:14px}
+.ptlLk{border:0;background:none;padding:0;height:auto;display:inline;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;box-shadow:none}body.dark .ptlLk{color:#8fb2ff}
+.ptlMenu{display:none}
+@media (max-width:700px){.ptlBtn{display:none}.ptlMenu{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#dfe7fb;font-size:13.5px;white-space:normal;text-align:left}}
