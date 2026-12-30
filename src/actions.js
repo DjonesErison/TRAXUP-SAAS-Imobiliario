@@ -7,6 +7,11 @@ const ACT = {
   organizar: () => { LAY.edit = !LAY.edit; render(); if (!LAY.edit) toast('Organização salva.'); },
   layOlho: el => { const it = el.closest('.layItem'); it.classList.toggle('layOculto'); laySalvarGrupo(it.parentElement); el.title = it.classList.contains('layOculto') ? 'Mostrar este card' : 'Esconder este card'; el.innerHTML = ic(it.classList.contains('layOculto') ? 'eye' : 'eyeOff'); },
   layRestaurar: () => confirmar('Voltar esta tela para a organização padrão? A ordem e os cards escondidos desta tela serão desfeitos.', async () => { const d = layDados(); delete d[S.view]; layGravar(); render(); toast('Tela restaurada.'); }, 'Restaurar'),
+  asExemplo: el => asEnviar(el.dataset.t),
+  asNova: () => { if (AS.ocupado) return; AS.msgs = []; asRender(); },
+  asDescartar: el => { AS.msgs[+el.dataset.i].estado = 'descartado'; asRender(); },
+  asConfirmar: el => asConfirmar(+el.dataset.i),
+  asDesfazer: el => { const m = AS.msgs[+el.dataset.i]; confirmar('Desfazer estas alterações?<br><small>Os vencimentos voltam ao que eram. Parcelas alteradas depois ficam como estão.</small>', async () => { await rjDesfazer(m.lote); m.estado = 'desfeito'; asRender(); }, 'Desfazer'); },
   reajustar: el => abrirReajuste(el.dataset.id || ''),
   rjSet: el => { RJ.cfg[el.dataset.k] = el.dataset.v; rjRender(); },
   rjAplicar: () => { RJ.conf = { tipo: 'aplicar' }; rjRender(); },
@@ -249,6 +254,7 @@ async function importarTextoExtrato(txt, nome, filialId) {
 }
 
 const FORMS = {
+  assistente: f => asEnviar(f.texto),
   async login(v) {
     lembrar('traxup_ultimo_login', v.login, !!v.lembrar); lembrarCodigo(v);
     const login = norm(v.login).trim();

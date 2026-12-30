@@ -124,6 +124,8 @@ const PERFIS = {
   'Administrador': ['*'],
   'Gerente': ['corretores', 'mercado', 'painel', 'bi', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'modelos', 'config'],
   'Financeiro': ['mercado', 'painel', 'bi', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'config'],
+  // Suporte: consulta e corrige contratos e usa o Assistente; não gerencia usuários, filiais nem backups, e não exclui vendas ou clientes (travado também no servidor)
+  'Suporte': ['assistente', 'mercado', 'painel', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'financeiro', 'inadimplencia', 'boletos', 'config'],
   'Comercial': ['mercado', 'painel', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'modelos', 'discord', 'config'],
   'Corretor': ['corretor', 'mercado', 'mapa', 'lotes', 'clientes', 'config']
 };

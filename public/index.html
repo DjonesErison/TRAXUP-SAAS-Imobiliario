@@ -815,6 +815,26 @@ th.ordAsc,th.ordDesc{color:var(--navy)}body.dark th.ordAsc,body.dark th.ordDesc{
 .dsOp:has(input:checked){border-color:#3B82F6;background:rgba(59,130,246,.08)}
 @media (max-width:700px){.dsModo{grid-template-columns:1fr}}
 
+/* Assistente */
+.asCard{display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:460px;overflow:hidden}
+.asLista{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--surface-2)}
+.asM{max-width:min(720px,92%);display:flex;flex-direction:column;gap:10px}.asM.eu{align-self:flex-end}.asM.ia{align-self:flex-start}
+.asB{padding:11px 15px;border-radius:12px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line)}
+.asM.ia .asB{align-self:flex-start}.asM.eu .asB{background:var(--navy);border-color:var(--navy);color:#fff}body.dark .asM.eu .asB{background:var(--blue);border-color:var(--blue)}
+.asM.erro .asB{background:var(--bad-3);border-color:transparent}
+.asLi{display:block;padding-left:14px;position:relative}.asLi::before{content:"•";position:absolute;left:2px}.asLi+br{display:none}
+.asProp{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;width:620px;max-width:100%}
+.asPropCab{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}.asPropCab small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.asProp table{width:100%}.asProp .rjLista{margin:0;padding:8px 16px 0}.asRol{max-height:260px;overflow:auto}
+.asNota{margin:0;font-size:12.5px;color:var(--muted)}.asProp .asNota{padding:10px 16px}.asAviso{margin:0 12px 12px;font-size:13px}
+.asAcoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.asFeito{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--ok-3);font-size:13.5px}.asFeito>.icon{color:var(--ok)}.asFeito span{flex:1;min-width:200px}
+.asForm{display:flex;gap:10px;align-items:flex-end;padding:14px 16px;border-top:1px solid var(--line)}.asForm textarea{flex:1;resize:none;max-height:160px}.asForm button{height:44px}
+.asVazio{margin:auto;text-align:center;max-width:560px}.asVazio h3{font-size:18px}.asEx{display:flex;flex-direction:column;gap:8px;margin-top:16px}.asEx button{white-space:normal;text-align:left;justify-content:flex-start;padding:11px 14px}
+.asPensa{display:flex;gap:5px}.asPensa i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:asP 1s infinite}.asPensa i:nth-child(2){animation-delay:.15s}.asPensa i:nth-child(3){animation-delay:.3s}@keyframes asP{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.asPensa i{animation:none}}
+@media (max-width:700px){.asCard{height:calc(100dvh - 150px)}.asLista{padding:14px}.asM{max-width:100%}.asProp th:nth-child(4),.asProp td:nth-child(4){display:none}.asAcoes button{flex:1;justify-content:center}}
+
 /* ===== celular: tabelas em cartões (rótulos colocados por src/mobile.js) ===== */
 @media (max-width:700px){
   .tableWrap:has(table.mCards),.tblWrap:has(table.mCards){overflow:visible!important;max-height:none!important;border:0!important}
@@ -994,6 +1014,8 @@ const PERFIS = {
   'Administrador': ['*'],
   'Gerente': ['corretores', 'mercado', 'painel', 'bi', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'modelos', 'config'],
   'Financeiro': ['mercado', 'painel', 'bi', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'config'],
+  // Suporte: consulta e corrige contratos e usa o Assistente; não gerencia usuários, filiais nem backups, e não exclui vendas ou clientes (travado também no servidor)
+  'Suporte': ['assistente', 'mercado', 'painel', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'financeiro', 'inadimplencia', 'boletos', 'config'],
   'Comercial': ['mercado', 'painel', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'modelos', 'discord', 'config'],
   'Corretor': ['corretor', 'mercado', 'mapa', 'lotes', 'clientes', 'config']
 };
@@ -1304,6 +1326,7 @@ const ICON = {
   building: 'M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 8h2m4 0h2M8 12h2m4 0h2', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7 7 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7 7 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', plus: 'M12 5v14M5 12h14', x: 'M18 6 6 18M6 6l12 12', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3', logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9', menu: 'M3 6h18M3 12h18M3 18h18', down: 'M12 3v12m-5-5 5 5 5-5M5 21h14', upload: 'M12 21V9m-5 5 5-5 5 5M5 3h14', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', check: 'M20 6 9 17l-5-5', chev: 'm9 6 6 6-6 6'
 };
+ICON.chat = 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5';
 const ic = (n, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n] || ''}"/></svg>`;
 const LOGO_MARK = `<img class="logoMark" src="${LOGO_ICON}" alt="">`;
 const LOGO_MARCA = (sub = 'IMOBILIÁRIO', h = false) => `<div class="brand3d"><img src="${h ? LOGO_H : LOGO_WORD}" alt="TRAXUP"><span>${sub}</span></div>`;
@@ -1312,7 +1335,7 @@ const MENU = [
   ['Gestão', [['corretor', 'Painel do corretor', 'trend'], ['painel', 'Painel', 'grid'], ['bi', 'BI (Business Intelligence)', 'trend'], ['mercado', 'Mercado e índices', 'trend'], ['mapa', 'Mapa de lotes', 'map'], ['lotes', 'Lotes', 'layers'], ['clientes', 'Clientes', 'users'], ['vendas', 'Vendas', 'file'], ['corretores', 'Corretores', 'users'], ['contratos', 'Contratos', 'doc'], ['custos', 'Custo, venda e lucro', 'wallet']]],
   ['Financeiro', [['financeiro', 'Contas a Receber', 'wallet'], ['inadimplencia', 'Inadimplência', 'alert'], ['boletos', 'Boletos Banco do Brasil', 'barcode'], ['conciliacao', 'Conciliação bancária', 'bank'], ['comissoes', 'Comissões', 'hand'], ['devolucoes', 'Devoluções de distrato', 'refresh']]],
   ['Comunicação', [['discord', 'Mensagens Discord', 'send'], ['modelos', 'Modelos de contrato', 'doc']]],
-  ['Administração', [['usuarios', 'Usuários', 'user'], ['filiais', 'Filiais e empreendimentos', 'building'], ['config', 'Configurações', 'gear']]]
+  ['Administração', [['usuarios', 'Usuários', 'user'], ['filiais', 'Filiais e empreendimentos', 'building'], ['assistente', 'Assistente', 'chat'], ['config', 'Configurações', 'gear']]]
 ];
 const TITULOS = Object.fromEntries(MENU.flatMap(g => g[1]).map(([k, t]) => [k, t]));
 
@@ -1548,7 +1571,7 @@ document.addEventListener('pointerdown', e => {
   document.addEventListener('pointermove', mover); document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
 });
 // botões de empresa no topo de todas as telas (substituem o filtro "Empresa" do cabeçalho)
-const VIEWS_SEM_EMPRESA = new Set(['mercado', 'discord', 'modelos', 'usuarios', 'filiais', 'config']);
+const VIEWS_SEM_EMPRESA = new Set(['mercado', 'discord', 'modelos', 'usuarios', 'filiais', 'config', 'assistente']);
 function barraEmpresas() {
   if (VIEWS_SEM_EMPRESA.has(S.view)) return '';
   const fs = filiaisUsuario().filter(f => f.id === S.filial || Store.list('lotes').some(l => l.filialId === f.id) || Store.list('vendas').some(v => v.filialId === f.id));
@@ -1557,7 +1580,7 @@ function barraEmpresas() {
 }
 
 /* ---------- exportação Excel / PDF de qualquer tela ---------- */
-const VIEWS_SEM_EXPORT = new Set(['discord', 'modelos', 'config', 'mercado']);
+const VIEWS_SEM_EXPORT = new Set(['discord', 'modelos', 'config', 'mercado', 'assistente']);
 function tabelaParaDados(tb) {
   const ths = $$('thead th', tb); const skip = new Set(ths.map((th, i) => (!th.textContent.trim() || /^a[cç][oõ]es$/i.test(th.textContent.trim())) ? i : -1).filter(i => i >= 0));
   const cell = td => { const c = td.cloneNode(true); c.querySelectorAll('button,select,input,svg').forEach(x => x.remove()); return c.innerText.replace(/\s*\n+\s*/g, ' · ').replace(/\s+/g, ' ').trim(); };
@@ -2594,7 +2617,7 @@ function formEmp(e) {
 VIEWS.config = () => `<div class="two"><div class="card"><div class="cardHead"><h2>Minha conta</h2></div><form class="cardBody" data-form="minhaSenha"><div class="formGrid" style="grid-template-columns:1fr 1fr"><label>Senha atual<input type="password" name="atual" required autocomplete="current-password"></label><label>Nova senha<input type="password" name="nova" minlength="6" required autocomplete="new-password"></label></div><div class="formActions"><button class="primary">Alterar senha</button></div></form></div>
   <div class="card"><div class="cardHead"><h2>Armazenamento</h2></div><div class="cardBody"><p class="hint">Modo atual: <b>${esc(Store.label())}</b>.</p>${Store.mode === 'local' ? '<div class="notice warn" style="margin-top:10px">Os dados estão só neste navegador. Para uso real, implante o servidor TRAXUP no VPS (veja o README do repositório).</div>' : ''}${Store.mode === 'db' ? '<div class="notice info" style="margin-top:10px">Os dados ficam na base do artefato, compartilhada com quem tiver acesso a ele. Para o Discord e o registro de boletos no BB, rode o servidor TRAXUP.</div>' : ''}</div></div></div>
   ${cardJurosMulta()}
-  ${S.user.perfil === 'Administrador' ? `${Store.mode === 'server' ? `<div class="card"><div class="cardHead"><div><h2>E-mail de envio</h2><p>Usado em "Esqueci minha senha" (equipe e Área do Cliente)</p></div><span class="badge ${emailAtivo() ? 'ok' : 'warn'}">${emailAtivo() ? 'Configurado' : 'Não configurado'}</span></div><div class="cardBody">${emailAtivo() ? `<form class="toolbar" data-form="emailTeste" style="margin:0"><label class="grow">Enviar um e-mail de teste para<input name="para" type="email" required value="${esc(S.user.email || '')}"></label><button class="primary">${ic('send')}Enviar teste</button></form>` : `<p class="muted" style="margin:0">Preencha SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS e SMTP_FROM no arquivo <code>.env</code> do servidor e reinicie o serviço. Enquanto isso, o "Esqueci minha senha" orienta a falar com o administrador.</p>`}</div></div>` : ''}<div class="card"><div class="cardHead"><div><h2>Backup do sistema</h2><p>Cópia completa de todos os dados: empresas, usuários, lotes, clientes, vendas, parcelas, pagamentos, boletos, extratos, modelos e configurações.</p></div></div><div class="cardBody">
+  ${S.user.perfil === 'Administrador' ? `${Store.mode === 'server' ? `<div class="card"><div class="cardHead"><div><h2>Assistente</h2><p>Peça correções de vencimento por mensagem, com prévia antes de gravar.</p></div><button class="primary" data-act="go" data-v="assistente">${ic('chat')}Abrir Assistente</button></div></div><div class="card"><div class="cardHead"><div><h2>E-mail de envio</h2><p>Usado em "Esqueci minha senha" (equipe e Área do Cliente)</p></div><span class="badge ${emailAtivo() ? 'ok' : 'warn'}">${emailAtivo() ? 'Configurado' : 'Não configurado'}</span></div><div class="cardBody">${emailAtivo() ? `<form class="toolbar" data-form="emailTeste" style="margin:0"><label class="grow">Enviar um e-mail de teste para<input name="para" type="email" required value="${esc(S.user.email || '')}"></label><button class="primary">${ic('send')}Enviar teste</button></form>` : `<p class="muted" style="margin:0">Preencha SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS e SMTP_FROM no arquivo <code>.env</code> do servidor e reinicie o serviço. Enquanto isso, o "Esqueci minha senha" orienta a falar com o administrador.</p>`}</div></div>` : ''}<div class="card"><div class="cardHead"><div><h2>Backup do sistema</h2><p>Cópia completa de todos os dados: empresas, usuários, lotes, clientes, vendas, parcelas, pagamentos, boletos, extratos, modelos e configurações.</p></div></div><div class="cardBody">
   <div class="bkGrid"><div class="bkBox"><h3>${ic('down')} Fazer backup agora</h3><p class="hint">Baixa um arquivo .json com tudo. Guarde em local seguro (Google Drive, HD externo).</p><button class="primary" data-act="backup">${ic('down')}Baixar backup completo</button>${cfg().ultimoBackup ? `<small class="muted" style="display:block;margin-top:8px">Último backup manual: ${new Date(cfg().ultimoBackup).toLocaleString('pt-BR')} por ${esc(cfg().ultimoBackupPor || '')}</small>` : ''}</div>
   <div class="bkBox"><h3>${ic('upload')} Restaurar backup</h3><p class="hint">Aceita o backup do TRAXUP (.json) ou do Vico (.sql). Registros com o mesmo código são substituídos.</p><label style="min-width:0"><span class="bkFile">${ic('upload')}Escolher arquivo</span><input type="file" id="restoreFile" accept=".json,.sql,.txt,application/json,application/sql,text/plain" hidden></label></div>
   <div class="bkBox"><h3>${ic('grid')} Conteúdo atual</h3><div class="detailList">${[['filiais', 'Empresas'], ['lotes', 'Lotes'], ['clientes', 'Clientes'], ['vendas', 'Vendas'], ['boletos', 'Boletos'], ['usuarios', 'Usuários']].map(([c, t]) => `<div><span>${t}</span><b>${Store.list(c).length}</b></div>`).join('')}<div><span>Parcelas</span><b>${soma(Store.list('vendas'), v => (v.parcelas || []).length).toLocaleString('pt-BR')}</b></div></div></div></div>
@@ -2794,8 +2817,8 @@ function abrirReajuste(vendaId = '') {
   const fil = Store.get('filiais', S.filial) || Store.list('filiais')[0] || {};
   RJ.conf = null; RJ.varias = false; const vSug = vendaId ? Store.get('vendas', vendaId) : (vs1 => vs1.length === 1 ? vs1[0] : null)([...new Map(linhasParcelas().map(x => [x.v.id, x.v])).values()]); const [nDe, nAte] = rjSugerirNumeros(vSug);
   RJ.cfg = { nDe, nAte, tipo: 'Mensal', escopo: vendaId ? 'venda' : 'filtro', vendaId, de: '', ate: '', sit: 'aberto',
-    valOn: true, modo: 'indice', indice: 'ipca', taxaAno: '7', ide: mesAnt(12), iate: mesAnt(1), pct: '', novo: '',
-    vencOn: false, vmodo: 'dia', dia: '10', adiar: '1', unid: 'meses',
+    valOn: false, modo: 'indice', indice: 'ipca', taxaAno: '7', ide: mesAnt(12), iate: mesAnt(1), pct: '', novo: '',
+    vencOn: false, vmodo: 'dia', dia: '10', adiar: '1', unid: 'meses', seqIni: '', seqInt: '1',
     jmOn: false, multa: String(fil.multa ?? 2).replace('.', ','), juros: String(fil.jurosMes ?? 1).replace('.', ','), calcAte: hoje() };
   modal(`${mHead('Reajustar parcelas', 'Valor e vencimento das parcelas em aberto, com prévia antes de gravar')}<div class="modalBody" id="rjCorpo"></div>`, 'wide rjModal');
   rjRender();
@@ -2810,7 +2833,7 @@ function rjSelecao() {
   const vendas = rjVendas();
   base = vendas.flatMap(v => (v.parcelas || []).map(p => ({ v, p })));
   const de = parseInt(c.nDe), ate = parseInt(c.nAte); if (!de || !ate) return [];
-  return base.filter(({ p }) => { const n = numParcela(p); return p.tipo !== 'Intercalada' && n >= de && n <= ate && (!c.tipo || p.tipo === c.tipo) && saldoParcela(p) > 0; }).sort((a, b) => a.v.id.localeCompare(b.v.id) || numParcela(a.p) - numParcela(b.p));
+  return base.filter(({ p }) => { const n = numParcela(p); return (c.tipo ? p.tipo === c.tipo : p.tipo !== 'Intercalada') && n >= de && n <= ate && saldoParcela(p) > 0; }).sort((a, b) => a.v.id.localeCompare(b.v.id) || numParcela(a.p) - numParcela(b.p));
 }
 function rjFator() {
   const c = RJ.cfg; if (!c.valOn) return { ok: true, f: 1 };
@@ -2833,21 +2856,34 @@ async function rjBuscarIndice() {
 function rjCalcular() {
   const c = RJ.cfg; const fx = rjFator(); const sel = rjSelecao();
   const multa = parseFloat(String(c.multa).replace(',', '.')) || 0, juros = parseFloat(String(c.juros).replace(',', '.')) || 0;
+  const seq = rjSeqErro(sel); let pagasV = 0;
   const itens = sel.map(({ v, p }) => {
     const antes = { valor: p.valor, venc: p.venc, juros: p.juros || 0, multa: p.multa || 0 }; const d = { ...antes };
-    let acr = []; if (c.valOn && fx.ok) { if (fx.novo != null) d.valor = fx.novo; else { acr = fx.partes.map(([t, x]) => [t, Math.round(p.valor * x / 100)]); d.valor = p.valor + Math.round(p.valor * soma(fx.partes, q => q[1]) / 100); } }
-    if (c.vencOn) {
-      if (c.vmodo === 'dia') { const dia = Math.min(31, Math.max(1, +c.dia || 1)); const [y, m] = p.venc.split('-'); const ult = new Date(Date.UTC(+y, +m, 0)).getUTCDate(); d.venc = `${y}-${m}-${String(Math.min(dia, ult)).padStart(2, '0')}`; }
+    let acr = []; if (c.valOn && fx.ok && p.tipo !== 'Intercalada') { if (fx.novo != null) d.valor = fx.novo; else { acr = fx.partes.map(([t, x]) => [t, Math.round(p.valor * x / 100)]); d.valor = p.valor + Math.round(p.valor * soma(fx.partes, q => q[1]) / 100); } }
+    if (c.vencOn && (p.pagamentos || []).length) pagasV++; // com pagamento parcial, o vencimento não muda
+    else if (c.vencOn) {
+      if (c.vmodo === 'seq') { if (!seq) d.venc = addMeses(c.seqIni, (numParcela(p) - parseInt(c.nDe)) * (+c.seqInt || 1)); }
+      else if (c.vmodo === 'dia') { const dia = Math.min(31, Math.max(1, +c.dia || 1)); const [y, m] = p.venc.split('-'); const ult = new Date(Date.UTC(+y, +m, 0)).getUTCDate(); d.venc = `${y}-${m}-${String(Math.min(dia, ult)).padStart(2, '0')}`; }
       else { const n = +c.adiar || 0; d.venc = c.unid === 'meses' ? addMeses(p.venc, n) : new Date(Date.parse(p.venc) + n * 864e5).toISOString().slice(0, 10); }
     }
     if (c.jmOn) { const atraso = diasEntre(d.venc, c.calcAte); const princ = Math.max(0, d.valor - pagoParcela(p)); if (atraso > 0 && princ > 0) { d.multa = Math.round(princ * multa / 100); d.juros = Math.round(princ * juros / 100 / 30 * atraso); } else { d.multa = 0; d.juros = 0; } }
     const mudou = d.valor !== antes.valor || d.venc !== antes.venc || d.juros !== antes.juros || d.multa !== antes.multa;
     return { v, p, antes, d, mudou, acr };
   });
-  return { fx, itens, mud: itens.filter(x => x.mudou) };
+  return { fx, itens, mud: itens.filter(x => x.mudou), seq, pagasV };
+}
+// refazer a sequência só vale para um tipo de parcela de uma venda, sem números repetidos
+function rjSeqErro(sel) {
+  const c = RJ.cfg; if (!c.vencOn || c.vmodo !== 'seq') return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.seqIni)) return `Informe o vencimento da parcela nº ${c.nDe || '…'}.`;
+  if (!c.tipo) return 'Escolha um tipo de parcela (mensal, intercalada ou entrada).';
+  if (new Set(sel.map(x => x.v.id)).size > 1) return 'Só dá para refazer a sequência de uma venda por vez.';
+  if (new Set(sel.map(x => numParcela(x.p))).size !== sel.length) return 'Há parcelas com o mesmo número nesse tipo. Corrija uma a uma.';
+  return '';
 }
 function rjRender() {
-  const box = $('#rjCorpo'); if (!box || !RJ.cfg) return; const c = RJ.cfg; const { fx, itens, mud } = rjCalcular();
+  const box = $('#rjCorpo'); if (!box || !RJ.cfg) return; const c = RJ.cfg; const { fx, itens, mud, seq, pagasV } = rjCalcular();
+  const bolsV = c.vencOn ? Store.list('boletos').filter(b => ['Emitido', 'Registrado'].includes(b.status) && mud.some(m => m.p.id === b.parcelaId && m.d.venc !== m.antes.venc)).length : 0;
   const tot = it => it.valor + it.juros + it.multa; const antes = soma(itens, x => tot(x.antes)), depois = soma(itens, x => tot(x.d));
   const seg = (campo, ops) => `<div class="rjSeg">${ops.map(([k, t]) => `<button type="button" class="${c[campo] === k ? 'on' : ''}" data-act="rjSet" data-k="${campo}" data-v="${k}">${t}</button>`).join('')}</div>`;
   const tg = (campo, t) => `<button type="button" class="rjTg ${c[campo] ? 'on' : ''}" data-act="rjSet" data-k="${campo}" data-v="${c[campo] ? '' : '1'}"><i></i>${t}</button>`;
@@ -2858,16 +2894,16 @@ function rjRender() {
   const vInfo = x => `${esc(cliNome(x.clienteId))} · ${x.codigo ? 'Venda ' + esc(x.codigo) + ' · ' : ''}${esc(loteNome(Store.get('lotes', x.loteId)))} · ${esc(nomeFilial(x.filialId))}`;
   box.innerHTML = `${vs.length === 1 ? `<div class="rjCliente">${ic('user')}<div><small>Cliente que será reajustado</small><b>${esc(cliNome(vs[0].clienteId))}</b></div></div>`
     : vs.length ? `<div class="rjCliente rjVarios">${ic('alert')}<div><small>Atenção: o filtro atual tem parcelas de <b>${vs.length} vendas diferentes</b> (${itens.length.toLocaleString('pt-BR')} parcelas)</small><span class="rjChips">${vs.slice(0, 8).map(x => `<i>${vInfo(x)}</i>`).join('')}${vs.length > 8 ? `<i>… e mais ${vs.length - 8}</i>` : ''}</span><span>Para reajustar um cliente só, feche e filtre pelo nome do cliente em Contas a Receber, ou use o botão Reajustar dentro da venda.</span></div></div>` : ''}
-  <div class="rjSec"><h3><span class="rjN">1</span>Quais parcelas (pelo número)</h3><div class="rjRow">${inp('nDe', 'Da parcela nº', 'type="number" min="1" style="max-width:140px"')}${inp('nAte', 'até a parcela nº', 'type="number" min="1" style="max-width:140px"')}<label>Tipo<select data-rj="tipo">${opt('Mensal', 'Mensal', c.tipo)}${opt('Entrada', 'Entrada', c.tipo)}${opt('', 'Mensal e entrada', c.tipo)}</select></label>
+  <div class="rjSec"><h3><span class="rjN">1</span>Quais parcelas (pelo número)</h3><div class="rjRow">${inp('nDe', 'Da parcela nº', 'type="number" min="1" style="max-width:140px"')}${inp('nAte', 'até a parcela nº', 'type="number" min="1" style="max-width:140px"')}<label>Tipo<select data-rj="tipo">${opt('Mensal', 'Mensal', c.tipo)}${opt('Intercalada', 'Intercalada', c.tipo)}${opt('Entrada', 'Entrada', c.tipo)}${opt('', 'Mensal e entrada', c.tipo)}</select></label>
     <span class="rjConta">${parseInt(c.nDe) && parseInt(c.nAte) ? `→ <b>${itens.length.toLocaleString('pt-BR')}</b> parcela${itens.length === 1 ? '' : 's'} em aberto` : '<span class="rjAviso">Informe a parcela inicial e a final.</span>'}</span></div>
-    <p class="rjHint">Ex.: <b>13 a 24</b> reajusta o 2º ano do contrato. Só parcelas em aberto; as intercaladas não são reajustadas.</p></div>
+    <p class="rjHint">Ex.: <b>13 a 24</b> reajusta o 2º ano do contrato. Só parcelas em aberto. Nas intercaladas, dá para mudar o vencimento, mas não o valor.</p></div>
   <div class="rjDois">
    <div class="rjSec ${c.valOn ? '' : 'off'}"><h3><span class="rjN">2</span>${tg('valOn', 'Reajuste de valor')}</h3>${seg('modo', [['indice', 'Por índice'], ['pct', 'Percentual'], ['valor', 'Novo valor']])}
     <div class="rjRow">${c.modo === 'indice' ? `<label>Índice<select data-rj="indice">${[['ipca', 'IPCA'], ['igpm', 'IGP-M'], ['incc', 'INCC'], ['inpc', 'INPC'], ['igpdi', 'IGP-DI']].map(([k, t]) => opt(k, t, c.indice)).join('')}</select></label>${inp('ide', 'Acumulado de', 'type="month"')}${inp('iate', 'até', 'type="month"')}${inp('taxaAno', '+ taxa ao ano (%)', 'inputmode="decimal" style="max-width:110px"')}` : c.modo === 'pct' ? inp('pct', 'Percentual (%)', 'inputmode="decimal" placeholder="ex.: 4,5 ou -2"') : inp('novo', 'Novo valor da parcela (R$)', 'inputmode="decimal"')}</div>
     <p class="rjHint ${fx.ok ? '' : 'rjAviso'}">${c.valOn ? (fx.ok ? (fx.txt ? `<b>${esc(fx.txt)}</b>${RJ.idx?.faltando?.length && c.modo === 'indice' ? ` · sem dado do BC para ${RJ.idx.faltando.join(', ')}` : ''}` : 'Todas as parcelas selecionadas passam a ter esse valor.') : esc(fx.msg)) : 'Desligado: o valor não muda.'}</p></div>
-   <div class="rjSec ${c.vencOn ? '' : 'off'}"><h3><span class="rjN">3</span>${tg('vencOn', 'Vencimento')}</h3>${seg('vmodo', [['dia', 'Novo dia'], ['adiar', 'Adiar']])}
-    <div class="rjRow">${c.vmodo === 'dia' ? inp('dia', 'Dia do vencimento', 'type="number" min="1" max="31"') : `${inp('adiar', 'Adiar', 'type="number" min="1"')}<label>&nbsp;<select data-rj="unid">${opt('meses', 'meses', c.unid)}${opt('dias', 'dias', c.unid)}</select></label>`}</div>
-    <p class="rjHint">${c.vencOn ? (c.vmodo === 'dia' ? `Todas passam a vencer no dia ${esc(c.dia)} do mesmo mês (ou no último dia, nos meses mais curtos).` : `Cada vencimento é empurrado ${esc(c.adiar)} ${esc(c.unid)}.`) : 'Desligado: o vencimento não muda.'}</p></div>
+   <div class="rjSec ${c.vencOn ? '' : 'off'}"><h3><span class="rjN">3</span>${tg('vencOn', 'Vencimento')}</h3>${seg('vmodo', [['dia', 'Novo dia'], ['seq', 'Refazer sequência'], ['adiar', 'Adiar']])}
+    <div class="rjRow">${c.vmodo === 'dia' ? inp('dia', 'Dia do vencimento', 'type="number" min="1" max="31"') : c.vmodo === 'seq' ? `${inp('seqIni', `Vencimento da nº ${esc(c.nDe || '…')}`, 'type="date"')}<label>Repetir<select data-rj="seqInt">${opt('1', 'Todo mês', c.seqInt)}${opt('12', 'Todo ano', c.seqInt)}</select></label>` : `${inp('adiar', 'Adiar', 'type="number" min="1"')}<label>&nbsp;<select data-rj="unid">${opt('meses', 'meses', c.unid)}${opt('dias', 'dias', c.unid)}</select></label>`}</div>
+    <p class="rjHint">${c.vencOn ? (c.vmodo === 'dia' ? `Todas passam a vencer no dia ${esc(c.dia)} do mesmo mês (ou no último dia, nos meses mais curtos).` : c.vmodo === 'seq' ? (seq ? `<span class="rjAviso">${esc(seq)}</span>` : `As parcelas seguintes contam a partir dessa data, ${c.seqInt === '12' ? 'uma por ano' : 'uma por mês'}, sempre no mesmo dia.`) : `Cada vencimento é empurrado ${esc(c.adiar)} ${esc(c.unid)}.`) : 'Desligado: o vencimento não muda.'}${pagasV ? ` <b>${pagasV} parcela(s) com pagamento parcial mantêm o vencimento.</b>` : ''}${bolsV ? ` <span class="rjAviso">${bolsV} boleto(s) já emitido(s) continuam com a data antiga: cancele e emita de novo.</span>` : ''}</p></div>
   </div>
   <div class="rjSec"><h3><span class="rjN">4</span>Prévia <span class="muted" style="font-weight:500;font-size:13px">· ${mud.length.toLocaleString('pt-BR')} parcela${mud.length === 1 ? '' : 's'} vão mudar</span></h3>
    ${mud.length ? `${rjQuadros(mud)}<details class="rjLista"><summary>Ver as ${mud.length.toLocaleString('pt-BR')} parcela(s) uma a uma</summary><div class="tableWrap" style="max-height:300px"><table class="tCompact"><thead><tr><th>Cliente / venda</th><th>Parcela</th><th>Vencimento</th><th class="num">Valor atual</th><th class="num">Novo valor</th><th class="num">Juros + multa</th><th class="num">Diferença</th></tr></thead><tbody>${mostra.map(it => { const df = tot(it.d) - tot(it.antes); return `<tr><td class="tCli">${quem(it)}</td><td>${esc(it.p.tipo)} ${esc(it.p.ref || '')}</td><td>${it.d.venc !== it.antes.venc ? `<s class="muted">${dataBR(it.antes.venc)}</s> ${dataBR(it.d.venc)}` : dataBR(it.d.venc)}</td><td class="num">${brl(it.antes.valor)}</td><td class="num"><b>${brl(it.d.valor)}</b></td><td class="num">${it.d.juros + it.d.multa ? brl(it.d.juros + it.d.multa) : '—'}</td><td class="num ${df > 0 ? 'green' : df < 0 ? 'red' : ''}">${df ? (df > 0 ? '+ ' : '− ') + brl(Math.abs(df)) : '—'}</td></tr>`; }).join('')}${mud.length > mostra.length ? `<tr><td colspan="7" class="muted">… mais ${mud.length - mostra.length} parcela(s)</td></tr>` : ''}</tbody></table></div></details>
@@ -2894,7 +2930,7 @@ function rjLotesHTML() { const ls = rjLotes(); return ls.length ? `<details clas
 function rjDescricao() {
   const c = RJ.cfg, fx = rjFator(), p = [];
   if (c.valOn) p.push(c.modo === 'valor' ? `valor fixo ${brl(fx.novo)}` : c.modo === 'pct' ? `reajuste ${fx.txt}` : `${RJ.idx?.nome} ${c.ide.split('-').reverse().join('/')} a ${c.iate.split('-').reverse().join('/')} (${pctTxt(RJ.idx?.acumulado)})`);
-  if (c.vencOn) p.push(c.vmodo === 'dia' ? `vencimento no dia ${c.dia}` : `vencimento adiado ${c.adiar} ${c.unid}`);
+  if (c.vencOn) p.push(c.vmodo === 'dia' ? `vencimento no dia ${c.dia}` : c.vmodo === 'seq' ? `sequência a partir de ${dataBR(c.seqIni)}, ${c.seqInt === '12' ? 'anual' : 'mensal'}` : `vencimento adiado ${c.adiar} ${c.unid}`);
   if (false) p.push(`multa ${c.multa}% + juros ${c.juros}% a.m. até ${dataBR(c.calcAte)}`);
   return p.join(' · ');
 }
@@ -2912,7 +2948,63 @@ async function rjDesfazer(lote, vendaId = '') {
   await audit(`Desfez reajuste em lote: ${alvo.length} parcela(s)`); toast(`Reajuste desfeito em ${alvo.length} parcela(s).${conflito ? ` ${conflito} parcela(s) foram alteradas depois e ficaram como estão.` : ''}`, !!conflito); rjRender(); renderView();
 }
 document.addEventListener('input', e => { const k = e.target.dataset?.rj; if (!k || !RJ.cfg) return; RJ.cfg[k] = e.target.value; clearTimeout(RJ.t); RJ.t = setTimeout(() => { const foco = document.activeElement?.dataset?.rj; const pos = document.activeElement?.selectionStart; rjRender(); const el = foco && document.querySelector(`[data-rj="${foco}"]`); if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (er) { } } }, 350); });
-document.addEventListener('change', e => { const k = e.target.dataset?.rj; if (!k || !RJ.cfg || e.target.tagName !== 'SELECT') return; RJ.cfg[k] = e.target.value; rjRender(); });
+document.addEventListener('change', e => { const k = e.target.dataset?.rj; if (!k || !RJ.cfg || e.target.tagName !== 'SELECT') return; RJ.cfg[k] = e.target.value;
+  if (k === 'tipo') { const vs = rjVendas(); const ns = vs.length === 1 ? (vs[0].parcelas || []).filter(p => p.tipo === e.target.value && saldoParcela(p) > 0).map(numParcela).filter(Boolean) : []; if (ns.length) { RJ.cfg.nDe = String(Math.min(...ns)); RJ.cfg.nAte = String(e.target.value === 'Mensal' ? Math.min(Math.min(...ns) + 11, Math.max(...ns)) : Math.max(...ns)); } }
+  rjRender(); });
+
+/* ---------- Assistente: chat de alterações. A IA propõe; quem grava é o servidor, depois do Confirmar ---------- */
+const AS = { msgs: [], ocupado: false, st: null, rasc: '' };
+const AS_EX = ['João da Silva: mensal todo dia 07 e intercalada anual dia 07, só de 2027 em diante', 'Quais mensais do contrato X-A-01 estão fora do dia 10?', 'Quando vence a próxima intercalada da cliente Maria Souza?'];
+const asTexto = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-•] (.*)$/gm, '<span class="asLi">$1</span>').replace(/\n/g, '<br>');
+function asProposta(p) {
+  const l = p.mudancas, linha = m => `<tr><td>${esc(m.ref)}</td><td><s class="muted">${dataBR(m.de)}</s></td><td><b>${dataBR(m.para)}</b></td><td class="num">${brl(m.valor)}</td></tr>`;
+  const tab = ls => `<table class="tCompact"><thead><tr><th>Parcela</th><th>Hoje</th><th>Vai ficar</th><th class="num">Valor</th></tr></thead><tbody>${ls.map(linha).join('')}</tbody></table>`;
+  return `<div class="asProp noCards"><div class="asPropCab"><div><b>${esc(p.tipo)} · ${esc(p.regra)}</b><small>${esc(p.cliente)} · ${esc(p.contrato)} · ${esc(p.empresa)}</small></div><span class="badge info">${l.length} parcela${l.length === 1 ? '' : 's'}</span></div>
+  ${tab(l.slice(0, 3))}${l.length > 3 ? `<details class="rjLista"><summary>Ver todas as ${l.length}</summary><div class="asRol">${tab(l)}</div></details>` : ''}
+  <p class="asNota">${[p.comPagamento ? `${p.comPagamento} com pagamento não muda${p.comPagamento === 1 ? '' : 'm'}` : '', p.jaCertas ? `${p.jaCertas} já ${p.jaCertas === 1 ? 'está certa' : 'estão certas'}` : '', 'valores não mudam'].filter(Boolean).join(' · ')}</p>
+  ${p.avisos.map(a => `<div class="notice warn asAviso">${ic('alert')}<div>${esc(a)}</div></div>`).join('')}</div>`;
+}
+function asMsg(m, i) {
+  const ps = m.propostas || [], q = soma(ps, p => p.mudancas.length);
+  const acoes = !ps.length ? '' : m.estado === 'gravado' ? `<div class="asFeito">${ic('check')}<span><b>${q} vencimento${q === 1 ? '' : 's'} gravado${q === 1 ? '' : 's'}.</b> Cópia de segurança feita e registro no histórico da venda.</span><button class="sm" data-act="asDesfazer" data-i="${i}">${ic('refresh')}Desfazer</button></div>`
+    : m.estado ? `<p class="asNota">${m.estado === 'desfeito' ? 'Alteração desfeita. Os vencimentos voltaram ao que eram.' : 'Prévia descartada. Nada foi alterado.'}</p>`
+    : `<div class="asAcoes"><span class="muted">Nada foi gravado ainda.</span><span class="spacer"></span><button data-act="asDescartar" data-i="${i}" ${AS.ocupado ? 'disabled' : ''}>Descartar</button><button class="primary" data-act="asConfirmar" data-i="${i}" ${AS.ocupado ? 'disabled' : ''}>${ic('check')}Confirmar ${q} alteraç${q === 1 ? 'ão' : 'ões'}</button></div>`;
+  return `<div class="asM ${m.role === 'user' ? 'eu' : 'ia'}${m.erro ? ' erro' : ''}"><div class="asB">${asTexto(m.content)}</div>${ps.map(asProposta).join('')}${acoes}</div>`;
+}
+const asCorpo = () => AS.msgs.length ? AS.msgs.map(asMsg).join('') + (AS.ocupado ? '<div class="asM ia"><div class="asB asPensa"><i></i><i></i><i></i></div></div>' : '')
+  : `<div class="asVazio"><h3>O que você quer consultar ou corrigir?</h3><p class="muted">Escreva o nome do cliente ou o contrato e a regra certa. Você confere a prévia antes de gravar.</p><div class="asEx">${AS_EX.map(t => `<button data-act="asExemplo" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+VIEWS.assistente = () => {
+  const st = AS.st; if (Store.mode === 'server' && !st) return '<div class="card"><div class="cardBody muted">Carregando…</div></div>';
+  if (!st?.liberado) return '<div class="notice info">O Assistente não está disponível para esta empresa. Fale com a TRAXUP para ativar.</div>';
+  if (!st.configurado) return '<div class="notice warn">Falta configurar a chave da API do Claude (ANTHROPIC_API_KEY) no servidor.</div>';
+  return `<div class="card asCard"><div class="cardHead"><div><h2>Assistente</h2><p>Consulta parcelas e corrige vencimentos. Parcelas com pagamento nunca mudam.</p></div><button class="sm" data-act="asNova" ${AS.msgs.length ? '' : 'disabled'}>${ic('plus')}Nova conversa</button></div>
+  <div class="asLista" id="asLista" aria-live="polite">${asCorpo()}</div>
+  <form class="asForm" data-form="assistente"><textarea name="texto" id="asTexto" rows="2" maxlength="3000" placeholder="Ex.: João da Silva, mensal todo dia 07, de 2027 em diante" aria-label="Seu pedido">${esc(AS.rasc)}</textarea><button class="primary" ${AS.ocupado ? 'disabled' : ''}>${ic('send')}Enviar</button></form></div>`;
+};
+AFTER.assistente = () => {
+  if (Store.mode === 'server' && !AS.st) { fetch('api/assistente', { headers: Store.authH() }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { AS.st = j; if (S.view === 'assistente') renderView(); }); return; }
+  const t = $('#asTexto'); if (!t) return; const l = $('#asLista'); l.scrollTop = l.scrollHeight;
+  t.addEventListener('input', () => { AS.rasc = t.value; }); t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); t.form.requestSubmit(); } });
+};
+async function asApi(rota, body) { const r = await fetch('api/assistente' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json', ...Store.authH() }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'Falha ao falar com o Assistente.'); return j; }
+const asRender = () => { if (S.view === 'assistente') { renderView(); $('#asTexto')?.focus(); } };
+async function asEnviar(texto) {
+  texto = String(texto || '').trim(); if (!texto || AS.ocupado) return; const conversa = AS.msgs;
+  conversa.push({ role: 'user', content: texto }); AS.rasc = ''; AS.ocupado = true; asRender();
+  try {
+    // o resultado de cada prévia vai junto, para o Assistente saber o que foi gravado ou descartado
+    const hist = conversa.filter(m => !m.erro).map(m => ({ role: m.role, content: m.content + (m.propostas?.length ? `\n[Situação da prévia: ${{ gravado: 'gravada pelo usuário', descartado: 'descartada', desfeito: 'gravada e depois desfeita' }[m.estado] || 'aguardando confirmação'}]` : '') }));
+    const j = await asApi('', { mensagens: hist });
+    for (const m of conversa) if (m.propostas?.length && !m.estado && m.propostas.some(a => j.propostas.some(b => a.vendaId === b.vendaId && a.tipo === b.tipo))) m.estado = 'descartado';
+    conversa.push({ role: 'assistant', content: j.texto, propostas: j.propostas });
+  } catch (e) { conversa.push({ role: 'assistant', content: e.message, erro: true }); }
+  AS.ocupado = false; asRender();
+}
+async function asConfirmar(i) {
+  const m = AS.msgs[i]; if (!m || m.estado || AS.ocupado) return; AS.ocupado = true; asRender();
+  try { const j = await asApi('/aplicar', { ids: m.propostas.map(p => p.id) }); for (const v of j.vendas) Store.data.vendas[v.id] = v; Store.data.logs[j.log.id] = j.log; m.estado = 'gravado'; m.lote = j.lote; toast(`${j.total} vencimento(s) gravado(s).`); }
+  finally { AS.ocupado = false; asRender(); }
+}
 
 /* ---------- Cessão de direitos (troca do comprador da venda) ---------- */
 const CES = { v: null, modo: 'existente', paraId: '', busca: '' };
@@ -3432,6 +3524,11 @@ const ACT = {
   organizar: () => { LAY.edit = !LAY.edit; render(); if (!LAY.edit) toast('Organização salva.'); },
   layOlho: el => { const it = el.closest('.layItem'); it.classList.toggle('layOculto'); laySalvarGrupo(it.parentElement); el.title = it.classList.contains('layOculto') ? 'Mostrar este card' : 'Esconder este card'; el.innerHTML = ic(it.classList.contains('layOculto') ? 'eye' : 'eyeOff'); },
   layRestaurar: () => confirmar('Voltar esta tela para a organização padrão? A ordem e os cards escondidos desta tela serão desfeitos.', async () => { const d = layDados(); delete d[S.view]; layGravar(); render(); toast('Tela restaurada.'); }, 'Restaurar'),
+  asExemplo: el => asEnviar(el.dataset.t),
+  asNova: () => { if (AS.ocupado) return; AS.msgs = []; asRender(); },
+  asDescartar: el => { AS.msgs[+el.dataset.i].estado = 'descartado'; asRender(); },
+  asConfirmar: el => asConfirmar(+el.dataset.i),
+  asDesfazer: el => { const m = AS.msgs[+el.dataset.i]; confirmar('Desfazer estas alterações?<br><small>Os vencimentos voltam ao que eram. Parcelas alteradas depois ficam como estão.</small>', async () => { await rjDesfazer(m.lote); m.estado = 'desfeito'; asRender(); }, 'Desfazer'); },
   reajustar: el => abrirReajuste(el.dataset.id || ''),
   rjSet: el => { RJ.cfg[el.dataset.k] = el.dataset.v; rjRender(); },
   rjAplicar: () => { RJ.conf = { tipo: 'aplicar' }; rjRender(); },
@@ -3674,6 +3771,7 @@ async function importarTextoExtrato(txt, nome, filialId) {
 }
 
 const FORMS = {
+  assistente: f => asEnviar(f.texto),
   async login(v) {
     lembrar('traxup_ultimo_login', v.login, !!v.lembrar); lembrarCodigo(v);
     const login = norm(v.login).trim();

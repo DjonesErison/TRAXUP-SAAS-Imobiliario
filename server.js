@@ -31,6 +31,7 @@ BB.oauth = BB.ambiente === 'producao' ? 'https://oauth.bb.com.br/oauth/token' : 
 BB.api = BB.ambiente === 'producao' ? 'https://api.bb.com.br/cobrancas/v2' : 'https://api.hm.bb.com.br/cobrancas/v2';
 const COLS = ['filiais', 'usuarios', 'empreendimentos', 'lotes', 'clientes', 'vendas', 'boletos', 'extratos', 'webhooks', 'modelos', 'config', 'plantas', 'logs', 'solicitacoes', 'notificacoes', 'assinaturas', 'corretores'];
 const ADMIN_ONLY = new Set(['usuarios', 'filiais']);
+const criarAssistente = require('./assistente.js');
 
 /* ---------- bases por cliente (multiempresa) ----------
  * Cada cliente da TRAXUP tem um código (ex.: "busca") e uma base própria:
@@ -162,6 +163,9 @@ function httpsJSON(url, { method = 'GET', headers = {}, body, form, mtls = false
     rq.on('timeout', () => rq.destroy(Error('Tempo esgotado ao falar com ' + u.hostname))); rq.on('error', fail); if (data) rq.write(data); rq.end();
   });
 }
+
+/* ---------- Assistente (chat de alterações) ---------- */
+const assistente = criarAssistente({ db, codigoAtual: () => atual().codigo, padrao: TENANT_PADRAO, backup: backupAgora, gravar: () => gravarTenant(atual()) });
 
 /* ---------- Discord ---------- */
 async function enviarDiscord(webhookId, content) {
@@ -778,6 +782,9 @@ async function rotas(req, res, url, p, ip) {
         }
         return send(res, 405, { error: 'Método não permitido.' });
       } }
+    if (p === '/api/assistente' && req.method === 'GET') return send(res, 200, assistente.status(user), { 'Cache-Control': 'no-store' });
+    if (p === '/api/assistente' && req.method === 'POST') { const { mensagens } = await readJSON(req, 2e5); return send(res, 200, await assistente.conversar(user, mensagens), { 'Cache-Control': 'no-store' }); }
+    if (p === '/api/assistente/aplicar' && req.method === 'POST') { const { ids } = await readJSON(req, 1e4); return send(res, 200, assistente.aplicar(user, ids)); }
     if (p === '/api/notificacoes' && req.method === 'GET') return send(res, 200, { notificacoes: Object.values(db.notificacoes).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).slice(0, 60), solicitacoes: Object.values(db.solicitacoes).filter(x => x.status === 'Pendente'), assinaturas: Object.values(db.assinaturas) }, { 'Cache-Control': 'no-store' });
     if (p === '/api/indice' && req.method === 'GET') { // índice acumulado entre dois meses (reajuste de parcelas)
       const ix = INDICES.find(x => x.id === url.searchParams.get('id') && !x.taxa); const de = url.searchParams.get('de') || '', ate = url.searchParams.get('ate') || '';

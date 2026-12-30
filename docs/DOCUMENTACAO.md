@@ -62,6 +62,7 @@ scripts/              instalação e scripts de manutenção (seção 7)
 | **Vendas** | Entrada, mensais e intercaladas; código sequencial da venda; colunas de entrada, total mensal, intercalada e recebido; vendido por |
 | **Contratos** | Contrato gerado a partir do modelo da empresa; assinatura pelo gov.br (liberar, receber PDF assinado, conferir) |
 | **Contas a Receber** | Abas por situação, filtros por cliente, mês, ano e datas; baixa total ou parcial em duas etapas; editar parcela (tipo, vencimento, valor, motivo); parcela avulsa com quantidade e repetição mensal; estorno; reajuste em lote |
+| **Assistente** | Chat para consultar parcelas e corrigir vencimentos (API do Claude). A IA só propõe: a tela mostra a prévia e o servidor grava depois do Confirmar, com cópia da base, histórico e Desfazer. Parcelas com pagamento nunca mudam; CPF/CNPJ digitados não saem do servidor. Só Administrador e Suporte (este, nas filiais liberadas), só nas bases de `ASSISTENTE_CLIENTES` (vazio = base padrão), com limite diário. Requer `ANTHROPIC_API_KEY` no `.env` |
 | **Inadimplência** | Em atraso (parcelas vencidas) e inadimplente (marcado na venda); maior atraso; envio ao Discord |
 | **Boletos** | Padrão FEBRABAN do BB (convênio de 7 dígitos, carteira 17), ficha de compensação, emissão em lote e registro na API de Cobrança v2 do BB com Pix; solicitações vindas do Painel do Cliente |
 | **Conciliação bancária** | Importa OFX ou CSV, evita duplicados, sugere a parcela de cada crédito (nosso número, valor, nome, data), conciliação em massa e desfazer |
@@ -73,7 +74,7 @@ scripts/              instalação e scripts de manutenção (seção 7)
 | **Mensagens Discord** | Webhooks por canal, modelos prontos e salvos, histórico de envios |
 | **Modelos de contrato** | Importa .docx/.txt/.html e troca os dados por variáveis (`{{cliente.nome}}`, `{{venda.valor_extenso}}`, `{{tabela_parcelas}}`…) |
 | **Filiais / Configurações** | Dados da empresa, conta e convênio de boleto, juros e multa, modelo de termo de distrato por filial; e-mail de envio; backup completo e restauração |
-| **Usuários** | Perfis Administrador, Gerente, Financeiro, Comercial e Corretor, com acesso às filiais escolhidas; excluir (não deixa excluir a si mesmo nem o último administrador) |
+| **Usuários** | Perfis Administrador, Gerente, Financeiro, Comercial, Corretor e Suporte (usa o Assistente e corrige contratos; não gerencia usuários, filiais nem backups, e não exclui vendas ou clientes), com acesso às filiais escolhidas; excluir (não deixa excluir a si mesmo nem o último administrador) |
 
 Em todas as telas: exportar Excel (.xlsx real) e PDF, ordenar por coluna, tema claro/escuro, menu recolhível, versão para celular (tabelas viram cartões, menu por gesto). Valores sempre em reais por extenso (ex.: R$ 11.013.000,00), sem abreviar.
 
@@ -83,7 +84,7 @@ Em todas as telas: exportar Excel (.xlsx real) e PDF, ordenar por coluna, tema c
 |---|---|
 | **Juros e multa** | Configurados por filial. Juros pro rata com mês comercial de 30 dias, sem capitalização |
 | **Baixa parcial** | Imputação do pagamento conforme o Código Civil, art. 354: primeiro multa e juros, depois o principal |
-| **Reajuste** | Por número da parcela (da nº X até a nº Y). Índice do Banco Central (IPCA/INPC, com IBGE/SIDRA como reserva) + taxa ao ano (padrão 7%), cada acréscimo sobre a parcela anterior, acréscimo total calculado sobre a soma exata (igual à calculadora do BCB). Não altera intercaladas. Prévia, histórico e desfazer |
+| **Reajuste** | Por número da parcela (da nº X até a nº Y). Índice do Banco Central (IPCA/INPC, com IBGE/SIDRA como reserva) + taxa ao ano (padrão 7%), cada acréscimo sobre a parcela anterior, acréscimo total calculado sobre a soma exata (igual à calculadora do BCB). Não altera o valor das intercaladas. No vencimento (mensal, intercalada ou entrada): novo dia, adiar ou refazer a sequência todo mês ou todo ano; parcela com pagamento parcial mantém a data. Prévia, histórico e desfazer |
 | **Cessão de direitos** | Troca do comprador da venda com taxa de **2 salários mínimos** (parcela avulsa), termo assinado guardado, histórico nos dois clientes, desfazer |
 | **Distrato** | Termo por filial com os limites de retenção da Lei 6.766/1979, art. 32-A. Opção **comum acordo**: 80% do pago volta ao cliente e 20% fica com a empresa (editável). A devolução vira contas a pagar. Desfazer distrato bloqueado se o lote foi revendido ou a devolução já foi paga |
 | **Comissão** | Padrão 4% da venda, parcelada conforme as entradas do cliente |
