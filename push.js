@@ -160,8 +160,17 @@ function criarPush({ dataDir, raiz, abrirTenant, bloqueado, contato = 'mailto:su
     remover(tn, userId, endpoint) { const i = estado.inscritos[endpoint]; if (i && i.tn === tn && i.userId === userId) { delete estado.inscritos[endpoint]; salvar(); } },
     async testar(tn, userId, endpoint) {
       const i = estado.inscritos[endpoint]; if (!i || i.tn !== tn || i.userId !== userId) throw Object.assign(Error('Ative as notificações neste aparelho primeiro.'), { status: 404 });
-      const st = await enviar(i, { titulo: 'TRAXUP Imob', corpo: 'Notificações funcionando neste aparelho.', tag: 'teste' });
-      if (!(st >= 200 && st < 300)) throw Object.assign(Error('O serviço de notificações recusou o envio (' + (st || 'sem conexão') + ').'), { status: 502 });
+      // mesmo formato dos avisos reais: o resumo usa os dados do usuário; o pagamento é fictício e marcado como teste
+      const t = abrirTenant(tn), db = t.db, u = db.usuarios[userId], { dia, hora } = relogio();
+      const msgs = [
+        { titulo: `TESTE · Pagamento recebido · ${R.brl(150000)}`, corpo: `Cliente Exemplo · ${Object.values(db.filiais).find(f => vePorFilial(u, [f.id]))?.nome || 'Empresa'}`, tag: 'teste-pag' },
+        resumo(db, u, dia, hora < 18)
+      ];
+      msgs[1] = { ...msgs[1], titulo: 'TESTE · ' + msgs[1].titulo, tag: 'teste-resumo' };
+      for (const m of msgs) {
+        const st = await enviar(i, m);
+        if (!(st >= 200 && st < 300)) throw Object.assign(Error('O serviço de notificações recusou o envio (' + (st || 'sem conexão') + ').'), { status: 502 });
+      }
     }
   };
 }
