@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>TRAXUP Imob Admin</title><link rel="icon" href="data:image/webp;base64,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"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TRAXUP Admin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A2463">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>/* App do administrador (/app): visual premium com modo escuro e claro */
+:root{--bg:#0B1430;--tx:#fff;--sub:#B4C2E4;--card:linear-gradient(160deg,#1B2C66,#111D48);--solid:#132150;--line:#31477F;--ok:#6EE7B0;--bad:#FFB4B4;--warn:#FFD27A;--badbg:linear-gradient(160deg,#5A1F35,#3D1426);--badline:#8A3550;--azul:#5B8CFF;--link:#9DBBFF;--ic:#FFB938;--dbg:#113D34;--dfg:#7EF0BC;--rbg:#4A3A12;--rfg:#FFD98A;--vbg:#26355F;--vfg:#C9D4F2;--sh:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 #060C20,0 14px 20px rgba(0,0,0,.45);color-scheme:dark}
+:root[data-tema=claro]{--bg:#E9EEF8;--tx:#14213D;--sub:#4F5C78;--card:linear-gradient(160deg,#fff,#F4F7FD);--solid:#fff;--line:#D5DEEF;--ok:#0F6B46;--bad:#8E1F1F;--warn:#7A4F00;--badbg:linear-gradient(160deg,#FFF0F0,#FBDDDD);--badline:#F2C4C4;--azul:#1246B2;--link:#1246B2;--ic:#9A5B00;--dbg:#E3F6EE;--dfg:#0F6B46;--rbg:#FFF3D6;--rfg:#7A4F00;--vbg:#E3E8F2;--vfg:#3F4C68;--sh:inset 0 1px 0 #fff,0 5px 0 #C3CEE4,0 14px 20px rgba(10,36,99,.18);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;min-height:100vh}
+h1,h2,.num{font-family:Montserrat,system-ui,sans-serif}
+h1{margin:0;font-size:20px}h2{margin:0 0 8px;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-weight:600}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--solid);padding:0 12px}
+.top{position:sticky;top:0;z-index:5;background:#0A2463;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.top .linha{display:flex;align-items:center;gap:10px}.top img{width:36px;height:36px;border-radius:9px}.top h1{flex:1}
+.top button{background:transparent;border-color:#4A66A8;color:#fff;font-size:13px;padding:0 10px}
+.chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto}.chips button{flex:1;white-space:nowrap}
+.chips button[aria-pressed=true]{background:#FF9F1C;border-color:#FF9F1C;color:#1B1300}
+main{padding:16px 16px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card,.hero{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);min-width:0}
+.card::before,.hero::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;background:linear-gradient(90deg,transparent,#FFD58A 35%,#FFB938 65%,transparent)}
+.hero{border-radius:20px;padding:20px;background:linear-gradient(135deg,#1E5AD8,#0E2F80);border-color:#3A6BD8;color:#fff}
+.hero::after{content:"";position:absolute;right:-70px;top:-130px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(255,213,138,.35);box-shadow:0 0 0 26px rgba(255,213,138,.07),0 0 0 56px rgba(255,213,138,.04);pointer-events:none}
+.hero .num{font-size:32px;font-weight:700;margin-top:4px}
+.kpi{padding:12px}.kpi span,.sub{color:var(--sub);font-size:12px}.kpi b{display:block;font:700 15px Montserrat,system-ui,sans-serif;margin:5px 0 4px;overflow-wrap:anywhere}
+.ico{display:block;width:32px;height:32px;padding:7px;margin-bottom:8px;border-radius:11px;border:1px solid rgba(255,185,56,.45);background:linear-gradient(160deg,rgba(255,185,56,.2),rgba(255,185,56,.04));fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.alerta{display:block;width:100%;text-align:left;background:var(--badbg);border-color:var(--badline);color:var(--bad);border-radius:16px;padding:14px 16px;font-weight:400}
+.alerta .num{font-size:24px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row small{color:var(--sub)}.row>b,.row>span:last-child{text-align:right}
+button.row{width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400;text-align:left}
+.graf{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:12px}
+.graf i{display:block;border-radius:4px 4px 0 0;background:var(--azul);min-height:2px}.graf.prev i{background:#FF9F1C}
+.eixo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--sub);margin-top:4px}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;color:var(--sub);margin-top:6px}.grade b{display:block;color:var(--tx)}
+.barra{height:10px;border-radius:6px;margin:6px 0}
+.rosca{width:110px;height:110px;border-radius:50%;flex:none;display:grid;place-items:center}.rosca b{width:74px;height:74px;border-radius:50%;background:var(--solid);display:grid;place-items:center;font-size:18px}
+.lotes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lotes button,.st{border:2px solid transparent;border-radius:9px;padding:0;font-size:13px}
+.lotes button[aria-pressed=true]{border-color:#FFB938}
+.st-D{background:var(--dbg);color:var(--dfg)}.st-R{background:var(--rbg);color:var(--rfg)}.st-V{background:var(--vbg);color:var(--vfg)}.st-B{background:var(--line);color:var(--sub)}
+.lotes .st-D{background:var(--dbg)}.lotes .st-R{background:var(--rbg)}.lotes .st-V{background:var(--vbg)}.lotes .st-B{background:var(--line)}
+.tag{display:inline-block;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
+.zap{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;border-radius:12px;background:#0F6B46;color:#fff;font-weight:600;text-decoration:none;margin-top:10px}
+.fixo{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#1E5AD8,#0E2F80);color:#fff;border-radius:14px;padding:14px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;display:flex;background:var(--solid);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:62px;border:0;border-top:3px solid transparent;border-radius:0;background:none;color:var(--sub);font-size:13px}
+nav button[aria-current=page]{color:var(--link);border-top-color:#FF9F1C}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;background:#0A2463;color:#fff}
+.login img{width:72px;height:72px;border-radius:16px;align-self:center}.login h1{text-align:center}
+.login label{display:flex;flex-direction:column;gap:6px;font-size:13px}.login input{background:#fff;color:#14213D}
+.login label.marcar{flex-direction:row;align-items:center;gap:10px}.login .marcar input{width:20px;min-height:20px}
+.login button{background:#FF9F1C;border-color:#FF9F1C;color:#1B1300}
+.erro{background:#FDE8E8;color:#8E1F1F;border-radius:10px;padding:10px 12px}
+</style></head>
+<body><div id="app"></div>
+<script>const LOGO_ICON="data:image/webp;base64,UklGRkwRAABXRUJQVlA4WAoAAAAQAAAAXwAAPwAAQUxQSGMHAAABCcZt2waCrPvZ+y/c9maI6P8E8Hb7seVW5jegtF4hdpekUd2hGK0qBKAKQ0HbNkzCn3Z3EUTEBFCrybfQWQcUpG3A1L/ynQqImIAJ8L9t2zE3+/9vajvO6xrFrpIld93btm3btm3btm3b9l1b6VM7WfKkyei6zuOHmTmnkzQiJoBQFkSNIiFrZsGiWFDRNZCIWsqb+8eH7F7x/FuiNoJVBm26dlNZHXDqK597LgKUr7N7czYJhATR418TExFVGXzAsCygKj7oUtaolsSepx8EKBgBhH/WLImTrjh9HbBiyO/ZyVgNIfYeEIoxFLS0zUA1vGBPssb4uCrj016fExGxFvB1S+sZ3JXRCLciImhIrlHFJ4qlSMMfaB/xCMlf239w5YSpgMd32yeKULNyIrZviEJt/+YhQwcPbmkwZF+4qhMYXznMGifLxHajfUGUYw9aq7XekNeqx6cHimJXNOGu/I6hLxrz/AkA1iIiID3fDj64zbNVU/pH3IR/6JNeeNQJWTGCkNfKsltG+9g55z4WqJP6mbnYviBsaMXHUahY3Fi12O98ukOKkGlR6ROw3FBkWH7Gj5MykRSKszV/4wd9o4diu/cb/N/4FkVxF36lFwsigqIW0KJ0ZwYMO42ivXAitjeICKiloChkkCJkIx14OVJMyKIkWjoxIXlrWwe2Dm1IfvqFQDdFamQA22Ap/jn8bOkg0jJ8nbUGt/ZvIu+Dl4iom2LKPBTPTQlWfLlIAkoteNcd0xInr7WI+hef+DLdiIswaQYI7op+80pWKb3YF44HqyoiYnxU3vynqy4uahyEttOnisVZDUF1YyW90Au3OT7rieD62heb7xKtCCIOq2YuWELRqf8tidVLbxAGqzG4ClGv7AAzN1mlkqNEOpan0WLaR4+Z2aXaG5ROEZxVYmHTIfpRN3mFoDmeQCky1b5kUQdC7zRoEUCsnJjmEZbMkAxFinYlU8mAXquIGyhJRSygZNoWpqK4qyJhqge0FxXtERHoAUQrOz3FXQQVaxFKLBgBm5MpLiQGNoxI2NleTxR31TCdDkM0RUTQkLwGyCJuiqUCJOunZ05eJD24C76m1SPvEZLXNA5Zv3nRZ1YA1E1IUwtG7NSZ04MIRVXEAI2phZqGlpEjhg3vXwOsPEqFFMZJraapB7+nrWOuCSlSw2y0zEfI73niyOaaKLlqFf/NEWHMS6GFVMTHmjqIz/zEi32No+Z48UAVZXULrU8DWIuICGQ+fLNBq6tSOApzJozotgJ+24/xn3AUchurk4bVr3yTjAeeIORVWbjnFQ0btJanCyhM/UD9zK66Lhii75EtZBmXCW15RVkWWW3W/99pEvg4qqzYfemoq3dpzuRRhMm3nXF6JNAIoeev/JUgUUB0o0t//bxr3ZoYpVTSKrhHTbbmsEOHpvIIHePmVUeQCNbo9sdnEAqrOfOQ0cl12xOUVPCEIiUlnr9ZXRJF6Jkzz+9P4IGI0LIDQmHhRi761mBjKqVQDO5W6NZaJBag2K5JvyX6kSvkKo6iSrRmXGJlmlKnEAcVj0xH0ygoz+KlF81eMqIZVzEOmlqA17RqjvECpEQhjtYweWnikitGgLSzeOHcZEMl4uKqiRgajbcHfmesZNYh9LrvX3HW0BtPq1Ho+OWpqWaEp8JqHoQk40mrrJKShQWsetOfX/cEwVbHFE//u93bHBVWq5DCSiqZiWQiXT6lViTHGnnl9zM3wRqjCI3ZHyMeViiobqQR25PKpuJeNLAlUkIUVJg/q3UY1oAAqg/8ez2OirioxgDt7pFsEEuUDDxUVZi0bN0qHFV6ypBCKnTZAopUkhtkSaWjsR6kNEqgGJZOjWxMKA65loKhdJ+9zVwsYNVQHdMcoDudqFJKLCQDFt/xyWYtIDgrUkC89pOfmtUBYDz+36ZKQbXRWFAqSEemf5ZcV9SwmhW+3/1dGQKg/Pzb6AyOmi5LrCqVEnSus/WmWCGvhrYYmLHfmGjMA0R3fOY3jFOqonZxqaRs7qdHCEJ+6xnc1RDVVHlTTa0CPHlKXNWFdKwuUiLfehfvQiDkaujR9cbTTkp6Qhrj2yCRBTvg4jOrce8uTwQlEajYaiDWkGsNfHXFxC1/RPOpmiUXvCsGW+6vd83eFjPzwde63Nqb4pUlCdhoOIEI+cOXXvqjdsetjsDxyysmRQSUxB67n+JbM+mYKeIiQXq9kZ8gOSnfbzAi5NXkX9f8XbbzsPR656rkaNjz+NUUXOvMcysVSX986QIX2O9qe2ApTD2hUHj6+3NijQMr/5t0NaoKmpr7xfJMyg8DKyxfeMnhnqhwUUejGMlYwhD/v/fvPXslmhuYCVUdCi6+ZidREVTKcR178a5X+gKrft0H1/eeHPLTpFIsm+gJWkitYkQATNgdiihWQVBEfQpb63LY9xzdJSVID/9g2ph0oYJqPdv2wUufzbOCqwWzaHRkizprcFX7xd+UUg7d9+txqsWQbXvz1S9/+fCt/7oqAMmH2qkvzWzaf7c4xkG7f3p8bkkAAFZQOCDCCQAAMCsAnQEqYABAAD45FohDIiEhGq19gCADhLYAZ5LQqt8DPnH4j/k78m1Kfn/3I/c3+8ZbbyB/hfuE993qA/Hf+m9wD9L/8F/RP6N+rPxAfqB7lf2W9RP6sf9n/S+9H6AP1z9gX+o/4rrAPQA/ar1Uv+H+0vwL/td+2nwB/rr/zPz/7gD0AN774A/ZfCHw5ef/abj88x+KD7f/leGXgBfjX8x/xm/gc4/qf+f7/L909E/q/6KP6x/weOS8N9gP+Tf13/afbv9Ln9F+zfnH/MP8b/zvcF/kf9H/0n92/eP/P/OH6+f2u9k/9g3MCUEqjluCTqPl87POZpgufuUMHtAdU2ppGRsyccEBWKR7V+riy7PeuxJf/8T2C2J2HvYdyUDjH8uFCCrskniro+IsvJk2EKexRYYO4c8fqbtxQ4c3iZkMPoGhmBN7ZG+eJlskzI/P9jPj61J4IJ8F6UKeMfZH1nIYAP7/YBgF3//3mqzXVy22tin/yODh2+cASj+vhfiwM0v8bYq5oo8HNjpCf/m4zsjSB8K/3UifwHKxiTxH3So0P/+jTJa4m/9qgwm0s+aOYR/Lb+WQit/jUeezMDcle+SoMsgoRuBaY8LxD7fESeuubHN2wY7Tw8SnZfyZMxckkM34mmkP+gSQE5zWI5Si1o4jMYEh71ho4qoxnBfCvJuy2uO1uORVVgzRedP91mdHSII/EzeV3QLOkDYlB3NpYBqGVriGU8Mz8yLYHanBwqYs+0M/SWBfenMHz5QisPprNotFiX4K7SAUQLvNtTApRmi5vUibLQbt/5IamaTJGNz3O+KNptDaF8I8hJ3lMr7eOiUlsLKF0ucC1b26JhxJrRijcHOMhCcIvx2GtnGkvP0hq38+8i1FjyIB7iDv5Eka6A8Gu8kfxGVe0mzqEF7XxFj8bT/yGyLlFsEhJY2aSMELkJbKd+QYvJScceD9ztH8VPGU9A3tQuwrCxmZ892Zr8iIywG29ofmA3N19/9mmL7E8BidlQhc1ypJ6vhLU/rDREErRokwcX6RLaY1Ivmk9akb1DKuOkEyU8dyGn/k1oPNU5mocDmda7Ni26tiPeRoYW/1WKXRpiEc3EI3xr+6E3uPy5FRiy76bSr2OecIr62hLNfwMpHbIO2gJ2QQSzceeMU+S8ICkCPbk61WfgCV652isXjv+45ibj1Fz/+/Sk94UiCMrndQqHQtfTidhtEvbhUgt0m+dhRJTgF38N7S1NwVpbjSyRC40j29wcrfCdBgP9DfX4IV0jr482OM7HGKAmKiY7ETnana+oYQtcYA9TorNfRU5z2w7hkPmWqKlquvfE67TuORf5aorAbMX3XEb/MAWdcMM44kfty/UrQVFYW5XF4kaVaILVrndcn2qiC87Ba4vlWwBjAk1+atLgzBPqRebtACmme8MKe5uQkl/JFMOE+WuodbgmAjoms56gouj0dPi6Fws/xRIRF2ani9BQgW6aWWGXNgorfAP5Yf9na8VOVq42MvjU6xQAX3ugVG9GdJ4E+QI/ok0ztKU4FiZcf7qop5qdvX2gBUkgvD0TQpIucLvNUNbA/+vo4P6PhwE546OX7665SPNdvv70t5GNqbP/8I4PDqZrAaMDhCP3X8ksJBs/g6yHAX6zHbr30skrnCOYu8ZfDPM1BExI/kCLSyR97ZXbBv7uNwOiUn6qhyptwbLRctFh7QIgcpoxm7x3zlF0/SA8Q+k3KrTbmLthiosuZdu+bo4M45bGb6qRwNd2wSYk3zFjIMBC74aU0o5WvZRDJ2TDMCS570MMn1Eb3+igDC73peQsos6s0A9JIhbx8qB6AWVppf8m7bfTd1MF/lUOmEiR6p5SR9wOIYPR7ZLpcXqh5F7RVBxNX38kPsASe52H+SENup5kk8CKs5mZK6sUQJHEfUSNpmDj+wtNU/ktaw4x8Njn0jgqRFwqqxkvAHp1BVaYClem39/yYqsHusfggURuM97VKTXz+Wrb8/iEw2nyMxtgmSd94j4frRCi/YSWk9hNXtE/eKaAINt5WKRqczNed3R8J/57eYt+fBuBkTPOAcBG6NKyDoDbh7te7wWJ1JCbB/Q8sqeHG9yhphJri8aBwWNe5QRaqxlPSlI3LQRQVO9yy4Zr36+tLmo+vw+p9TnpSk9KBirA2MgeZp/xWT6XbcZnG5NVTrh1RaFQ/iY8rbD04K9CX+ghrVgdw6o/6DDsaJUa/Ij3OZDxY/Oi1q/WCy9L5byFHJ2z1jYU9FJ8Zc8Oy4CehHarV+96aU39AiTaBWniMNaM+SIQc922soJc+F6RAEfDeNEh9Kzvx7pIC8IRa4Njwcs2/0qpi0vbY9xyzaVKu5M5F5c8FsbHKEii94QPuJNbNWF85jtczbJUHtGayetQa3r9TizsouKsdDbsO5RlQ14gA0xAqX7llOL40HGZZzvN1F+Pp1FbUIwvEBrWsQ/71DALELIfbSJ/Lu0j3Vm3F2L+iujyHlOFP+TatNksnVtvjz9+COo7rmmgLhx3//FDxwXryzfmxxkayU3yCmIX+54NYnnQANV9hz6AiV4XjqUxaoikhzXLuqszj7DxxgQOcDJoHXLCMKqeC/1AY96yUsISLmTBIgDocIb69/xhJ4uZKLPx/TMzpWbRKqiU1Z2SFU3TrnyaqOySvd9BqVyIUtcq2UTo5p61qkJZHLEmdeyosRCAfyzEp6/WWt+SuL4KG0mju+NfqF3OasK8NegaEk0zEEjpIzr8kg9gMwM6x/j5D0b1HeJA9Tw0JtgMjRuDh6Ejy8ef+RbYMvkXZcUwTxYchGpDpB1vI+os7alSGzwVs9shIXM79MeNmLH2RjSJGbi7G7cfKQsS54+MqhGSS9XyLE7/aWAmuE4FJ6tQBcIyCNanUawH35zB+JqrDxTiFwH5cphLMrHG3FGieLTejFsppAUZnRYChB0UVvH8SxGuXX2bgo7xIVsgDz1zDFLs0XNkQk7jEsSwN5m58tSDCU61G4QD8bqtTWJtmFXh3QgDywzsJ8ACf/+rI17oRaKSg0aFTYtfwPGdEf6U8jf7/9BzRFsVxqr5EAsoST8V9pLhgEd/sYDAUZGCXq3/7OP5zcYbQAq4POZ6RZcCuveva28yEg0wUJrCQj2sJ8Q9NzP+t8DaoHrC4zcuJ1x+h9hJDfIGjWT/X1/wSgm4x1rHh3a+p1EZjI4ISgBVeDs3MEBrHXpDwX4wiReNFiEpwRR9nZKSZbt//t31nrh5q6Vmb/TTa+r2Gw8SEavkLMYopiH1YEiJ2hHR+6S0iuIPSeExV+CqE8McgvGnfj8Wh3tQRbyTopx/SVqnfdzWjOTVhx4AAAAAA=";</script>
+<script>/* TRAXUP Imobiliário — núcleo: utilidades, armazenamento, autenticação, regras financeiras, boleto BB, conciliação */
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const fmtNum = c => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const brl = c => 'R$ ' + fmtNum(c || 0);
+const toCents = v => { v = String(v ?? '').trim().replace(/[R$\s]/g, ''); if (!v) return 0; if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); const n = Math.round(parseFloat(v) * 100); return Number.isFinite(n) ? n : 0; };
+const centsIn = c => ((c || 0) / 100).toFixed(2).replace('.', ',');
+const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dataBR = s => s ? s.slice(0, 10).split('-').reverse().join('/') : '—';
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const isoUTC = d => d.toISOString().slice(0, 10);
+const diasEntre = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 864e5);
+function addMeses(iso, n) { const [y, m, d] = iso.split('-').map(Number); const t = m - 1 + n; const yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12; const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(); return `${yy}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`; }
+const addDias = (iso, n) => { const d = parseISO(iso); d.setUTCDate(d.getUTCDate() + n); return isoUTC(d); };
+const soma = (arr, f = x => x) => arr.reduce((s, x) => s + (f(x) || 0), 0);
+const onlyDigits = s => String(s || '').replace(/\D/g, '');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const dataExtenso = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}`; };
+const fmtCPF = v => { const d = onlyDigits(v); if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'); if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5'); return v || ''; };
+
+/* valor por extenso (reais) */
+function extenso(cents) {
+  const u = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const dz = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  const ct = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  const tri = n => { if (n === 100) return 'cem'; const c = Math.floor(n / 100), r = n % 100, p = []; if (c) p.push(ct[c]); if (r) { if (r < 20) p.push(u[r]); else { p.push(dz[Math.floor(r / 10)] + (r % 10 ? ' e ' + u[r % 10] : '')); } } return p.join(' e '); };
+  const num = n => {
+    if (n === 0) return 'zero';
+    const g = [['', ''], ['mil', 'mil'], ['milhão', 'milhões'], ['bilhão', 'bilhões']]; const parts = []; let i = 0, groups = [];
+    while (n > 0) { groups.push(n % 1000); n = Math.floor(n / 1000); }
+    for (i = groups.length - 1; i >= 0; i--) { const v = groups[i]; if (!v) continue; let t = i === 1 && v === 1 ? 'mil' : tri(v) + (i ? ' ' + (v === 1 ? g[i][0] : g[i][1]) : ''); parts.push({ t, v, i }); }
+    return parts.map((p, k) => { if (k === 0) return p.t; const last = k === parts.length - 1; const join = last && (p.i === 0) && (p.v < 100 || p.v % 100 === 0) ? ' e ' : last && p.i === 0 ? ', ' : ', '; return join + p.t; }).join('').replace(/^, /, '');
+  };
+  cents = Math.round(cents || 0); const r = Math.floor(cents / 100), c = cents % 100; const out = [];
+  if (r) { const t = num(r); const de = (r >= 1e6 && r % 1e6 === 0) ? ' de' : ''; out.push(t + de + (r === 1 ? ' real' : ' reais')); }
+  if (c) out.push(num(c) + (c === 1 ? ' centavo' : ' centavos'));
+  return out.length ? out.join(' e ') : 'zero real';
+}
+
+/* ---------- armazenamento (3 modos: servidor próprio, base do artefato, navegador) ---------- */
+const COLS = ['filiais', 'usuarios', 'empreendimentos', 'lotes', 'clientes', 'vendas', 'boletos', 'extratos', 'webhooks', 'modelos', 'config', 'plantas', 'logs', 'solicitacoes', 'notificacoes', 'assinaturas', 'corretores'];
+const Store = {
+  mode: 'local', data: {}, db: null, token: null, downloads: null, queue: {},
+  async init() {
+    const inArtifact = typeof window.claude === 'object' && window.claude && typeof window.claude.use === 'function';
+    if (!inArtifact && /^https?:$/.test(location.protocol)) {
+      try { const r = await fetch('api/status', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && j.app === 'traxup-imob') { this.mode = 'server'; this.serverStatus = j; return; } } } catch (e) { /* sem servidor */ }
+    }
+    if (inArtifact) {
+      const timeout = ms => new Promise(r => setTimeout(() => r(null), ms));
+      try { this.db = await Promise.race([window.claude.use('db'), timeout(10000)]); } catch (e) { this.db = null; }
+      try { this.downloads = await Promise.race([window.claude.use('downloads'), timeout(4000)]); } catch (e) { this.downloads = null; }
+      if (this.db) { this.mode = 'db'; return; }
+    }
+    this.mode = 'local';
+  },
+  label() { return { server: 'Servidor TRAXUP (seu VPS)', db: 'Base compartilhada do Claude', local: 'Somente neste navegador (demonstração)' }[this.mode]; },
+  async loadAll() {
+    this.data = {}; COLS.forEach(c => this.data[c] = {});
+    if (this.mode === 'server') {
+      const r = await fetch('api/data', { headers: this.authH(), cache: 'no-store' }); if (r.status === 401) throw Error('Sessão expirada. Entre novamente.'); if (r.status === 403) { const j = await r.json().catch(() => ({})); throw Error(j.error || 'Acesso suspenso.'); } if (!r.ok) throw Error('Falha ao carregar dados do servidor.');
+      const j = await r.json(); for (const c of COLS) for (const o of (j[c] || [])) this.data[c][o.id] = o; return;
+    }
+    if (this.mode === 'db') {
+      await Promise.all(COLS.map(async c => {
+        let last = '';
+        for (let page = 0; page < 30; page++) {
+          let q = this.db.collection(c).orderBy('id').limit(1000); if (last) q = q.where('id', '>', last);
+          const snap = await q.get(); snap.docs.forEach(d => { if (d.exists) this.data[c][d.id] = { ...d.data(), id: d.id }; });
+          if (snap.size < 1000) break; last = snap.docs[snap.docs.length - 1].id;
+        }
+      }));
+      return;
+    }
+    try { const raw = localStorage.getItem('traxup_imob_v1'); if (raw) { const j = JSON.parse(raw); for (const c of COLS) this.data[c] = j[c] || {}; } } catch (e) { /* armazenamento indisponível */ }
+  },
+  authH() { return this.token ? { Authorization: 'Bearer ' + this.token } : {}; },
+  list(c) { return Object.values(this.data[c] || {}); },
+  get(c, id) { return id ? (this.data[c] || {})[id] : undefined; },
+  saveLocal() { try { localStorage.setItem('traxup_imob_v1', JSON.stringify(this.data)); } catch (e) { toast('Não foi possível gravar no navegador (espaço cheio?).', true); } },
+  async put(c, o) {
+    if (this.mode === 'portal') throw Error('Painel somente para consulta.');
+    o = JSON.parse(JSON.stringify(o)); if (!o.id) o.id = uid(); const base = this.data[c]?.[o.id]?.atualizadoEm || ''; o.atualizadoEm = new Date().toISOString(); // base: versão que esta tela tinha; o servidor recusa se outro usuário gravou depois
+    if (c === 'vendas') { const old = this.data.vendas?.[o.id]; if (old?.codigo) o.codigo = old.codigo; else if (!o.codigo && this.mode !== 'server') o.codigo = String(Math.max(0, ...Object.values(this.data.vendas || {}).map(v => +v.codigo || 0)) + 1); } // no servidor, o código vem na resposta
+    (this.data[c] ||= {})[o.id] = o;
+    const key = c + '/' + o.id; const prev = this.queue[key] || Promise.resolve();
+    const job = prev.catch(() => { }).then(() => this._write(c, o, base)); this.queue[key] = job; await job; return o;
+  },
+  async _write(c, o, base = '') {
+    if (this.mode === 'server') { const r = await fetch(`api/data/${c}/${encodeURIComponent(o.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Base-Versao': base, ...this.authH() }, body: JSON.stringify(o) }); const j = await r.json().catch(() => ({}));
+      if (r.status === 409) { // outro usuário alterou o registro depois que esta tela carregou: descarta a versão local e mostra a atual
+        if (j.atual) this.data[c][o.id] = j.atual; else delete this.data[c][o.id];
+        setTimeout(() => { try { closeModal(); render(); } catch (e) { } }, 0);
+        throw Error(j.error || 'Registro alterado por outro usuário. Recarregue a página.'); }
+      if (!r.ok) throw Error(j.error || 'O servidor recusou a gravação.'); if (j.codigo) o.codigo = j.codigo; return; }
+    if (this.mode === 'db') { try { await this.db.collection(c).doc(o.id).set(o); } catch (e) { throw Error(e && e.code === 'quota_exceeded' ? 'A base atingiu o limite de armazenamento.' : e && e.code === 'invalid_argument' ? 'Sem permissão de gravação ou registro grande demais.' : 'Falha ao gravar: ' + (e && e.message || e)); } return; }
+    this.saveLocal();
+  },
+  async del(c, id) {
+    if (this.mode === 'portal') throw Error('Painel somente para consulta.');
+    delete (this.data[c] || {})[id];
+    if (this.mode === 'server') { const r = await fetch(`api/data/${c}/${encodeURIComponent(id)}`, { method: 'DELETE', headers: this.authH() }); if (!r.ok) throw Error('O servidor recusou a exclusão.'); return; }
+    if (this.mode === 'db') { await this.db.collection(c).doc(id).delete(); return; }
+    this.saveLocal();
+  }
+};
+
+/* ---------- autenticação ---------- */
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function hashSenha(senha, saltHex) {
+  const salt = saltHex ? unhex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 120000 }, key, 256);
+  return { salt: hex(salt), hash: hex(bits) };
+}
+const PERFIS = {
+  'Administrador': ['*'],
+  'Gerente': ['corretores', 'mercado', 'painel', 'bi', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'modelos', 'config'],
+  'Financeiro': ['mercado', 'painel', 'bi', 'clientes', 'vendas', 'contratos', 'custos', 'financeiro', 'inadimplencia', 'boletos', 'conciliacao', 'comissoes', 'devolucoes', 'discord', 'config'],
+  // Suporte: mesmo acesso do Administrador, em todas as filiais
+  'Suporte': ['*'],
+  'Comercial': ['mercado', 'painel', 'mapa', 'lotes', 'clientes', 'vendas', 'contratos', 'modelos', 'discord', 'config'],
+  'Corretor': ['corretor', 'mercado', 'mapa', 'lotes', 'clientes', 'config']
+};
+// o Painel do corretor é só do perfil Corretor (não aparece para Administrador)
+const ehAdmin = u => ['Administrador', 'Suporte'].includes(u?.perfil);
+const pode = (u, mod) => !!u && (mod === 'corretor' ? u.perfil === 'Corretor' : (PERFIS[u.perfil] || []).some(m => m === '*' || m === mod));
+
+/* ---------- regras financeiras (herdadas do Vico: entrada, mensal, intercalada, baixas, juros/multa, comissão) ---------- */
+const pagoParcela = p => soma(p.pagamentos || [], x => x.valor);
+const totalParcela = p => p.valor + (p.juros || 0) + (p.multa || 0);
+const saldoParcela = p => Math.max(0, totalParcela(p) - pagoParcela(p));
+// imputação do pagamento (Código Civil, art. 354): cada baixa abate primeiro a multa e os juros lançados e só depois o principal.
+// Pagamentos antigos (importados do Vico) não têm a divisão gravada: contam inteiros no principal, como antes.
+const principalPago = p => Math.min(p.valor || 0, soma(p.pagamentos || [], q => q.principal ?? q.valor));
+const principalAberto = p => Math.max(0, (p.valor || 0) - principalPago(p));
+const encargosAbertos = p => Math.max(0, saldoParcela(p) - principalAberto(p));
+const ultimoPagamento = p => (p.pagamentos || []).reduce((m, q) => q.data > m ? q.data : m, '');
+const vencida = (p, ref = hoje()) => p.venc < ref && saldoParcela(p) > 0;
+const statusParcela = (p, ref = hoje()) => saldoParcela(p) === 0 ? 'Paga' : p.venc < ref ? 'Vencida' : p.venc === ref ? 'Vence hoje' : pagoParcela(p) > 0 ? 'Parcial' : 'Em aberto';
+const vendaAtiva = v => v.status !== 'Distratado';
+const vencidasVenda = (v, ref = hoje()) => (v.parcelas || []).filter(p => vencida(p, ref));
+const recebidoVenda = v => soma(v.parcelas || [], pagoParcela);
+const saldoVenda = v => soma(v.parcelas || [], saldoParcela);
+// saldo da venda como no Vico: valor vendido menos o que já foi pago do principal das parcelas (juros e multa pagos não abatem)
+const aReceberVenda = v => Math.max(0, (v.valor || 0) - soma(v.parcelas || [], principalPago));
+function situacaoVenda(v, ref = hoje()) {
+  if (v.status === 'Distratado') return 'Distratado';
+  if (v.classificacao === 'Inadimplente') return 'Inadimplente';
+  if (v.classificacao === 'Em atraso') return 'Em atraso';
+  if (vencidasVenda(v, ref).length) return 'Em atraso'; // como no Vico: inadimplente só quando marcado na venda
+  return saldoVenda(v) === 0 && (v.parcelas || []).length ? 'Quitado' : 'Em dia';
+}
+const comissaoTotal = v => v.comissaoExcluida ? 0 : (v.comissaoValor ?? Math.round(v.valor * (v.comissaoPct ?? 4) / 100));
+const comissaoPaga = v => soma(v.comissoesPagas || [], x => x.valor);
+const comissaoSaldo = v => Math.max(0, comissaoTotal(v) - comissaoPaga(v));
+const comissaoAPagar = v => v.comissaoSuspensa ? 0 : comissaoSaldo(v);
+function serieParcelas(tipo, total, qtd, primeiro, intervalo = 1) {
+  const out = []; if (!total || !qtd || !primeiro) return out; const reg = Math.floor(total / qtd), ult = total - reg * (qtd - 1);
+  for (let i = 0; i < qtd; i++) out.push({ id: uid(), tipo, ref: `${i + 1}/${qtd}`, venc: addMeses(primeiro, i * intervalo), valor: i === qtd - 1 ? ult : reg, juros: 0, multa: 0, pagamentos: [] });
+  return out;
+}
+// multa e juros de uma baixa. Depois de uma baixa parcial: a multa não é cobrada de novo, e os juros correm
+// só sobre o principal que ficou em aberto, a partir da data do último pagamento (sem juros sobre juros).
+function encargos(p, dataPag, filial) {
+  const dias = Math.max(0, diasEntre(p.venc, dataPag)); if (!dias) return { dias, diasJuros: 0, juros: 0, multa: 0 };
+  const base = principalAberto(p); if (!base) return { dias, diasJuros: 0, juros: 0, multa: 0 };
+  const cb = filial?.bb || {}; const multaPct = +(cb.multa ?? filial?.multa ?? 2), jurosMes = +(cb.jurosMes ?? filial?.jurosMes ?? 1);
+  const ult = ultimoPagamento(p), desde = ult > p.venc ? ult : p.venc, diasJuros = Math.max(0, diasEntre(desde, dataPag));
+  const multa = !(p.multa > 0) && dias > (+cb.multaDias || 0) ? Math.round(base * multaPct / 100) : 0, juros = dias > (+cb.jurosDias || 0) ? Math.round(base * (jurosMes / 100) / 30 * diasJuros) : 0;
+  return { dias, diasJuros, multa, juros };
+}
+
+/* ---------- configuração de cobrança (por empresa) ---------- */
+const BANCOS = [['001', '001 · Banco do Brasil'], ['104', '104 · Caixa Econômica Federal'], ['237', '237 · Bradesco'], ['341', '341 · Itaú'], ['033', '033 · Santander'], ['756', '756 · Sicoob'], ['748', '748 · Sicredi'], ['077', '077 · Inter'], ['260', '260 · Nubank'], ['000', 'Outro']];
+const ESPECIES = [['02', '02 · DM – Duplicata Mercantil'], ['04', '04 · DS – Duplicata de Serviço'], ['12', '12 · NP – Nota Promissória'], ['17', '17 · RC – Recibo'], ['99', '99 · Outros']];
+const SIGLA_ESPECIE = { '02': 'DM', '04': 'DS', '12': 'NP', '17': 'RC', '99': 'OU' };
+function cfgBoleto(fil) {
+  const b = fil?.bb || {};
+  return { banco: '001', tipoConta: 'Corrente', agencia: '', agenciaDv: '', conta: '', contaDv: '', codigoBeneficiario: '', convenio: '', convenioDv: '0', carteira: '17', variacao: '35', layout: 'CNAB 240', especie: '02', multa: fil?.multa ?? 2, multaDias: 0, jurosMes: fil?.jurosMes ?? 1, jurosDias: 0, protestoDias: 0, negativacaoDias: 0, nossoNumeroInicial: 1, localPagamento: 'Pagável em qualquer banco até o vencimento', instrucoes: '', razao: fil?.razao || fil?.nome || '', cnpj: fil?.cnpj || '', ie: '', cep: '', logradouro: fil?.endereco || '', numero: '', complemento: '', bairro: '', cidade: fil?.cidade || '', uf: fil?.uf || '', ...b,
+    ...(b.agencia && b.agencia.includes('-') && !b.agenciaDv ? { agencia: b.agencia.split('-')[0], agenciaDv: b.agencia.split('-')[1] } : {}), ...(b.conta && b.conta.includes('-') && !b.contaDv ? { conta: b.conta.split('-')[0], contaDv: b.conta.split('-')[1] } : {}), ...(b.beneficiario && !b.razao ? { razao: b.beneficiario } : {}) };
+}
+function pendenciasBoleto(fil) {
+  const c = cfgBoleto(fil), f = [];
+  if (!c.banco) f.push('banco'); if (!onlyDigits(c.agencia)) f.push('agência'); if (!onlyDigits(c.conta)) f.push('conta'); if (!onlyDigits(c.convenio)) f.push('convênio'); if (!c.carteira) f.push('carteira');
+  if (c.banco === '001' && !c.variacao) f.push('variação da carteira'); if (!c.razao) f.push('razão social'); if (onlyDigits(c.cnpj).length !== 14 && onlyDigits(c.cnpj).length !== 11) f.push('CNPJ');
+  if (!onlyDigits(c.cep) || !c.logradouro || !c.cidade || !c.uf) f.push('endereço do cedente');
+  return f;
+}
+function instrucoesBoleto(c, extra = '') {
+  const t = [];
+  if (+c.multa) t.push(`Após ${+c.multaDias ? (+c.multaDias + ' dia(s) do vencimento') : 'o vencimento'}, cobrar multa de ${String(c.multa).replace('.', ',')}%.`);
+  if (+c.jurosMes) t.push(`Juros de mora de ${String(c.jurosMes).replace('.', ',')}% ao mês${+c.jurosDias ? ` após ${c.jurosDias} dia(s) do vencimento` : ''}.`);
+  if (+c.protestoDias) t.push(`Sujeito a protesto após ${c.protestoDias} dias do vencimento.`);
+  if (+c.negativacaoDias) t.push(`Sujeito a negativação após ${c.negativacaoDias} dias do vencimento.`);
+  if (c.instrucoes) t.push(c.instrucoes); if (extra) t.push(extra);
+  return t.join(' ');
+}
+
+/* ---------- boleto Banco do Brasil (convênio de 7 dígitos, carteira 17) ---------- */
+function mod10(n) { let s = 0, w = 2; for (let i = n.length - 1; i >= 0; i--) { let x = +n[i] * w; if (x > 9) x = Math.floor(x / 10) + (x % 10); s += x; w = w === 2 ? 1 : 2; } return (10 - (s % 10)) % 10; }
+function mod11Barra(n) { let s = 0, w = 2; for (let i = n.length - 1; i >= 0; i--) { s += +n[i] * w; w = w === 9 ? 2 : w + 1; } const r = 11 - (s % 11); return (r === 0 || r === 10 || r === 11) ? 1 : r; }
+function fatorVencimento(iso) { let d = diasEntre('1997-10-07', iso); while (d > 9999) d -= 9000; return String(d).padStart(4, '0'); }
+function nossoNumeroBB(convenio, seq) { return String(convenio).padStart(7, '0').slice(-7) + String(seq).padStart(10, '0').slice(-10); }
+function codigoBarrasBB({ convenio, seq, carteira = '17', valor, venc }) {
+  const nn = nossoNumeroBB(convenio, seq); const livre = '000000' + nn + String(carteira).padStart(2, '0').slice(-2);
+  const semDV = '001' + '9' + fatorVencimento(venc) + String(Math.round(valor)).padStart(10, '0') + livre;
+  const dv = mod11Barra(semDV); return semDV.slice(0, 4) + dv + semDV.slice(4);
+}
+function linhaDigitavel(barras) {
+  const livre = barras.slice(19), c1 = barras.slice(0, 4) + livre.slice(0, 5), c2 = livre.slice(5, 15), c3 = livre.slice(15, 25);
+  const f1 = c1 + mod10(c1), f2 = c2 + mod10(c2), f3 = c3 + mod10(c3);
+  return `${f1.slice(0, 5)}.${f1.slice(5)} ${f2.slice(0, 5)}.${f2.slice(5)} ${f3.slice(0, 5)}.${f3.slice(5)} ${barras[4]} ${barras.slice(5, 19)}`;
+}
+function barrasDeLinha(linha) { const d = onlyDigits(linha); if (d.length !== 47) return ''; return d.slice(0, 4) + d[32] + d.slice(33, 47) + d.slice(4, 9) + d.slice(10, 20) + d.slice(21, 31); }
+function svgI25(code, h = 50, n = 1, w = 3) {
+  const P = ['nnwwn', 'wnnnw', 'nwnnw', 'wwnnn', 'nnwnw', 'wnwnn', 'nwwnn', 'nnnww', 'wnnwn', 'nwnwn'];
+  if (code.length % 2) code = '0' + code; let x = 10, bars = ''; const bar = (bw, on) => { if (on) bars += `<rect x="${x}" y="0" width="${bw}" height="${h}"/>`; x += bw; };
+  ['n', 'n', 'n', 'n'].forEach((t, i) => bar(n, i % 2 === 0));
+  for (let i = 0; i < code.length; i += 2) { const a = P[+code[i]], b = P[+code[i + 1]]; for (let k = 0; k < 5; k++) { bar(a[k] === 'w' ? w : n, true); bar(b[k] === 'w' ? w : n, false); } }
+  bar(w, true); bar(n, false); bar(n, true);
+  return `<svg class="barcodeSvg" xmlns="http://www.w3.org/2000/svg" width="${x + 10}" height="${h}" viewBox="0 0 ${x + 10} ${h}" fill="#000">${bars}</svg>`;
+}
+
+/* ---------- conciliação: leitura de extrato OFX / CSV ---------- */
+function parseOFX(txt) {
+  const out = []; const blocks = txt.split(/<STMTTRN>/i).slice(1);
+  const tag = (b, t) => { const m = b.match(new RegExp('<' + t + '>([^<\\r\\n]*)', 'i')); return m ? m[1].trim() : ''; };
+  for (const b of blocks) {
+    const dt = tag(b, 'DTPOSTED'); const amt = tag(b, 'TRNAMT').replace(',', '.');
+    if (!dt || !amt) continue;
+    out.push({ fitid: tag(b, 'FITID') || uid(), data: `${dt.slice(0, 4)}-${dt.slice(4, 6)}-${dt.slice(6, 8)}`, valor: Math.round(parseFloat(amt) * 100), memo: [tag(b, 'NAME'), tag(b, 'MEMO')].filter(Boolean).join(' · '), doc: tag(b, 'CHECKNUM') || tag(b, 'REFNUM') });
+  }
+  const conta = (txt.match(/<ACCTID>([^<\r\n]*)/i) || [])[1] || ''; const banco = (txt.match(/<BANKID>([^<\r\n]*)/i) || [])[1] || '';
+  return { conta: conta.trim(), banco: banco.trim(), transacoes: out };
+}
+function parseCSVExtrato(txt) {
+  const lines = txt.split(/\r?\n/).filter(l => l.trim()); if (!lines.length) return { transacoes: [] };
+  const sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ';' : ',';
+  const split = l => { const r = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === sep && !q) { r.push(cur); cur = ''; } else cur += ch; } r.push(cur); return r.map(s => s.trim()); };
+  let head = split(lines[0]).map(norm); let start = 1;
+  let iD = head.findIndex(h => h.includes('data')), iV = head.findIndex(h => h.includes('valor')), iM = head.findIndex(h => /hist|descr|memo|lanc/.test(h)), iDoc = head.findIndex(h => /doc|nosso/.test(h));
+  if (iD < 0 || iV < 0) { iD = 0; iM = 1; iV = 2; start = 0; }
+  const out = [];
+  for (const l of lines.slice(start)) {
+    const c = split(l); const d = c[iD] || ''; let iso = '';
+    const m1 = d.match(/(\d{2})\/(\d{2})\/(\d{4})/), m2 = d.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m1) iso = `${m1[3]}-${m1[2]}-${m1[1]}`; else if (m2) iso = m2[0]; else continue;
+    let v = (c[iV] || '').replace(/[R$\s]/g, ''); const neg = /^-|D$/i.test(v); v = v.replace(/[CD]$/i, '').replace('-', '');
+    const cents = toCents(v) * (neg ? -1 : 1); if (!cents) continue;
+    out.push({ fitid: 'csv-' + iso + '-' + cents + '-' + norm(c[iM] || '').slice(0, 24).replace(/\W/g, ''), data: iso, valor: cents, memo: c[iM] || '', doc: iDoc >= 0 ? c[iDoc] : '' });
+  }
+  return { transacoes: out };
+}
+/* pontua parcelas em aberto para um crédito do extrato */
+function sugerirConciliacao(tx, vendas, boletos) {
+  if (tx.valor <= 0) return [];
+  const memo = norm(tx.memo + ' ' + (tx.doc || '')), memoDig = onlyDigits(tx.memo + ' ' + (tx.doc || ''));
+  const res = [];
+  for (const v of vendas) {
+    if (!vendaAtiva(v)) continue; const cli = Store.get('clientes', v.clienteId); const nomeTokens = norm(cli?.nome).split(/\s+/).filter(t => t.length > 3);
+    for (const p of v.parcelas || []) {
+      const saldo = saldoParcela(p); if (!saldo) continue; let s = 0; const motivos = [];
+      const bol = boletos.find(b => b.vendaId === v.id && b.parcelaId === p.id && b.status !== 'Cancelado');
+      if (bol && memoDig.includes(onlyDigits(bol.nossoNumero).slice(-10))) { s += 100; motivos.push('nosso número'); }
+      if (tx.valor === saldo || tx.valor === p.valor) { s += 50; motivos.push('valor exato'); }
+      else if (tx.valor > saldo && tx.valor <= saldo * 1.15) { s += 25; motivos.push('valor com encargos'); }
+      const hits = nomeTokens.filter(t => memo.includes(t)).length; if (hits) { s += Math.min(30, hits * 15); motivos.push('nome do cliente'); }
+      const dd = Math.abs(diasEntre(p.venc, tx.data)); if (dd <= 5) { s += 15; motivos.push('data próxima'); } else if (dd <= 35) s += 5;
+      if (s >= 50) res.push({ vendaId: v.id, parcelaId: p.id, score: s, motivos, saldo, venc: p.venc });
+    }
+  }
+  return res.sort((a, b) => b.score - a.score || String(a.venc || '').localeCompare(String(b.venc || ''))).slice(0, 5);
+}
+
+/* ---------- modelo de contrato: variáveis ---------- */
+// distrato (Lei 6.766/1979, art. 32-A): valores pagos menos cláusula penal (até 10% do contrato), fruição (até 0,75% ao mês) e outras deduções
+const INICIATIVAS_DISTRATO = { comprador: 'iniciativa do(a) PROMISSÁRIO(A) COMPRADOR(A)', vendedora: 'iniciativa da PROMITENTE VENDEDORA', acordo: 'comum acordo entre as partes' };
+function mesesEntre(a, b) { if (!a || !b || b <= a) return 0; const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number); return Math.max(0, (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0)); }
+function calcDistrato(v, d) {
+  const ps = v.parcelas || [], valor = v.valor || 0, pago = recebidoVenda(v);
+  const acordo = d.modo === 'acordo', devPct = Math.min(100, Math.max(0, d.devolvePct ?? 80));
+  const retencao = acordo ? Math.round(pago * (100 - devPct) / 100) : 0;
+  const multa = acordo ? 0 : Math.round(valor * (+d.multaPct || 0) / 100), fruicao = acordo ? 0 : Math.round(valor * (+d.fruicaoPct || 0) / 100 * (+d.fruicaoMeses || 0)), outras = +d.outras || 0;
+  const deducoes = retencao + multa + fruicao + outras;
+  return { totalPago: pago, modo: acordo ? 'acordo' : 'lei', devolvePct: acordo ? devPct : undefined, retencao, multa, fruicao, outras, deducoes, devolucao: Math.max(0, pago - deducoes), parcelasPagas: ps.filter(p => saldoParcela(p) === 0).length, parcelasAbertas: ps.filter(p => saldoParcela(p) > 0).length, saldoCancelado: saldoVenda(v) };
+}
+const pctBR = n => String(+(+n || 0).toFixed(2)).replace('.', ',') + '%';
+function contextoVenda(v) {
+  const cli = Store.get('clientes', v?.clienteId) || {}, lote = Store.get('lotes', v?.loteId) || {}, emp = Store.get('empreendimentos', lote.empId) || {}, fil = Store.get('filiais', v?.filialId) || {};
+  const ps = v?.parcelas || []; const t = tipo => ps.filter(p => p.tipo === tipo);
+  const serie = tipo => { const a = t(tipo); return { total: soma(a, p => p.valor), qtd: a.length, valor: a[0]?.valor || 0, primeiro: a[0]?.venc || '' }; };
+  const E = serie('Entrada'), M = serie('Mensal'), I = serie('Intercalada');
+  const endereco = [cli.logradouro, cli.numero, cli.complemento, cli.bairro, cli.cidade && (cli.cidade + (cli.uf ? '/' + cli.uf : '')), cli.cep && 'CEP ' + cli.cep].filter(Boolean).join(', ');
+  const tabela = ps.length ? `<table style="border-collapse:collapse;width:100%"><tr><th>Tipo</th><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr>${ps.map(p => `<tr><td>${esc(p.tipo)}</td><td>${esc(p.ref)}</td><td>${dataBR(p.venc)}</td><td style="text-align:right">${brl(p.valor)}</td></tr>`).join('')}</table>` : '';
+  return {
+    'cliente.nome': cli.nome, 'cliente.cpf': fmtCPF(cli.cpf), 'cliente.rg': cli.rg, 'cliente.nacionalidade': cli.nacionalidade, 'cliente.estado_civil': cli.estadoCivil, 'cliente.profissao': cli.profissao, 'cliente.conjuge': cli.conjuge, 'cliente.endereco_completo': endereco, 'cliente.telefone': cli.telefone, 'cliente.email': cli.email,
+    'lote.empreendimento': emp.nome, 'lote.quadra': lote.quadra, 'lote.numero': lote.numero, 'lote.area': lote.area ? String(lote.area).replace('.', ',') + ' m²' : '', 'lote.frente': lote.frente ? lote.frente + ' m' : '', 'lote.fundo': lote.fundo ? lote.fundo + ' m' : '', 'lote.matricula': lote.matricula, 'lote.confrontacoes': lote.confrontacoes, 'empreendimento.cidade': emp.cidade,
+    'venda.numero': v?.numero, 'venda.data': dataBR(v?.data), 'venda.data_extenso': dataExtenso(v?.data), 'venda.valor': brl(v?.valor), 'venda.valor_extenso': extenso(v?.valor), 'venda.corretor': v?.corretor, 'venda.indice': v?.indice, 'venda.juros_reajuste': v?.reajuste,
+    'entrada.total': brl(E.total), 'entrada.total_extenso': extenso(E.total), 'entrada.qtd': E.qtd, 'entrada.valor': brl(E.valor), 'entrada.primeiro_venc': dataBR(E.primeiro),
+    'mensal.total': brl(M.total), 'mensal.total_extenso': extenso(M.total), 'mensal.qtd': M.qtd, 'mensal.valor': brl(M.valor), 'mensal.valor_extenso': extenso(M.valor), 'mensal.primeiro_venc': dataBR(M.primeiro),
+    'intercalada.total': brl(I.total), 'intercalada.total_extenso': extenso(I.total), 'intercalada.qtd': I.qtd, 'intercalada.valor': brl(I.valor), 'intercalada.primeiro_venc': dataBR(I.primeiro),
+    'filial.nome': fil.razao || fil.nome, 'filial.cnpj': fmtCPF(fil.cnpj), 'filial.endereco': fil.endereco, 'filial.cidade': fil.cidade, 'filial.uf': fil.uf,
+    'hoje': dataBR(hoje()), 'hoje_extenso': dataExtenso(hoje()), 'tabela_parcelas': tabela,
+    ...contextoDistrato(v?.distrato)
+  };
+}
+function contextoDistrato(d) {
+  d = d || {}; const ok = !!d.data;
+  return {
+    'distrato.data': dataBR(d.data), 'distrato.data_extenso': dataExtenso(d.data), 'distrato.iniciativa': INICIATIVAS_DISTRATO[d.iniciativa] || '', 'distrato.motivo': d.motivo,
+    'distrato.total_pago': ok ? brl(d.totalPago) : '', 'distrato.total_pago_extenso': ok ? extenso(d.totalPago) : '', 'distrato.parcelas_pagas': ok ? d.parcelasPagas : '', 'distrato.parcelas_abertas': ok ? d.parcelasAbertas : '', 'distrato.saldo_cancelado': ok ? brl(d.saldoCancelado) : '',
+    'distrato.multa_pct': ok ? pctBR(d.multaPct) : '', 'distrato.multa': ok ? brl(d.multa) : '', 'distrato.fruicao_pct': ok ? pctBR(d.fruicaoPct) : '', 'distrato.fruicao_meses': ok ? d.fruicaoMeses : '', 'distrato.fruicao': ok ? brl(d.fruicao) : '',
+    'distrato.outras': ok ? brl(d.outras) : '', 'distrato.outras_descricao': ok ? (d.outrasDesc || 'não há') : '', 'distrato.total_deducoes': ok ? brl(d.deducoes) : '',
+    'distrato.deducoes_detalhe': ok ? (d.modo === 'acordo'
+      ? `a) retenção pela PROMITENTE VENDEDORA, ajustada em comum acordo entre as partes, de ${pctBR(100 - (d.devolvePct ?? 80))} do valor pago: ${brl(d.retencao)};\nb) outras deduções (${d.outrasDesc || 'não há'}): ${brl(d.outras)}.`
+      : `a) cláusula penal e despesas administrativas, correspondentes a ${pctBR(d.multaPct)} do valor do contrato: ${brl(d.multa)};\nb) fruição do imóvel, à razão de ${pctBR(d.fruicaoPct)} ao mês sobre o valor do contrato, por ${d.fruicaoMeses} mês(es): ${brl(d.fruicao)};\nc) outras deduções (${d.outrasDesc || 'não há'}): ${brl(d.outras)}.`) : '',
+    'distrato.retencao': ok ? brl(d.retencao || 0) : '', 'distrato.retencao_pct': ok && d.modo === 'acordo' ? pctBR(100 - (d.devolvePct ?? 80)) : '', 'distrato.devolucao_pct': ok && d.modo === 'acordo' ? pctBR(d.devolvePct ?? 80) : '',
+    'distrato.devolucao': ok ? brl(d.devolucao) : '', 'distrato.devolucao_extenso': ok ? extenso(d.devolucao) : '', 'distrato.forma_devolucao': d.forma
+  };
+}
+const VARIAVEIS = Object.keys(contextoVenda(null));
+function renderModelo(texto, ctx, { html = true } = {}) {
+  return String(texto || '').replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => {
+    if (!(k in ctx)) return m; const v = ctx[k];
+    if (k === 'tabela_parcelas') return html ? v : '';
+    return v === undefined || v === null || v === '' ? (html ? '<span style="background:#FFF3D6">[' + k + ']</span>' : '[' + k + ']') : (html ? esc(v) : String(v));
+  });
+}
+</script>
+<script>/* TRAXUP Imob Admin — app do administrador (/app). Somente consulta: nunca grava na base.
+ * Usa core.js (mesmas regras financeiras do sistema web). Os cálculos do painel seguem VIEWS.painel de app.js. */
+'use strict';
+
+const A = { user: null, view: 'painel', filial: '*', ano: '', mes: '', ipca: '0', busca: '', cliente: '', todasParc: false, emp: '', lote: '', carregado: null };
+const CHAVE = 'traxup_app_sess';
+const guarda = (area, fn) => { try { return fn(window[area]); } catch (e) { return null; } };
+Store.mode = 'server';
+Store.put = Store.del = async () => { throw Error('O app é somente para consulta.'); };
+
+/* ---------- escopo (igual ao sistema web) ---------- */
+const filiaisUsuario = () => { const all = Store.list('filiais').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); return ehAdmin(A.user) || (A.user.filiais || []).includes('*') ? all : all.filter(f => (A.user.filiais || []).includes(f.id)); };
+const noEscopo = r => A.filial === '*' ? filiaisUsuario().some(f => f.id === r.filialId) : r.filialId === A.filial;
+const L = c => Store.list(c).filter(noEscopo);
+const nomeFilial = id => Store.get('filiais', id)?.nome || '—';
+const cliente = id => Store.get('clientes', id) || {};
+const loteDe = v => Store.get('lotes', v.loteId) || {};
+const loteNome = l => l.numero != null ? `${l.quadra ? 'Quadra ' + l.quadra + ', ' : ''}lote ${l.numero}` : '—';
+function devParcelas(v) {
+  const d = v.distrato; if (!d || !(d.devolucao > 0)) return [];
+  const lista = d.devolucaoParcelas?.length ? d.devolucaoParcelas : [{ venc: d.data, valor: d.devolucao, pagamentos: [] }];
+  return lista.map(p => ({ ...p, saldo: Math.max(0, p.valor - soma(p.pagamentos || [], q => q.valor)) }));
+}
+const whats = (c, texto) => { let n = onlyDigits(c.whatsapp || c.telefone); if (n.length === 10 || n.length === 11) n = '55' + n; return n.length >= 12 ? `https://wa.me/${n}?text=${encodeURIComponent(texto)}` : ''; };
+const zap = (c, texto, rotulo) => { const u = whats(c, texto); return u ? `<a class="zap" target="_blank" rel="noopener" href="${esc(u)}">${rotulo}</a>` : '<p class="sub">Cliente sem telefone no cadastro.</p>'; };
+
+/* ---------- peças ---------- */
+const ICONES = {
+  venda: 'M3 17l6-6 4 4 8-8M15 7h6v6', din: 'M3 6h18v12H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z', rel: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2', cal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+  lote: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', bol: 'M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12', com: 'M9 5a3 3 0 100 6 3 3 0 000-6zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6',
+  ina: 'M12 3l9 17H3zM12 10v4M12 17v.5', dev: 'M9 14l-4-4 4-4M5 10h9a5 5 0 010 10h-3', ret: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'
+};
+const kpi = (ic, titulo, valor, nota, cls = '') => `<div class="card kpi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[ic]}"/></svg><span>${titulo}</span><b class="${cls}">${valor}</b><span>${nota}</span></div>`;
+const linha = (titulo, nota, valor, extra = '') => `<div class="row"><span>${esc(titulo)}<br><small>${esc(nota)}</small></span><b>${valor}${extra}</b></div>`;
+const grafico = (vals, prev, iniciais, rotulo) => { const max = Math.max(1, ...vals); return `<div class="graf${prev ? ' prev' : ''}" role="img" aria-label="${esc(rotulo)}">${vals.map((v, i) => `<i style="height:${Math.round(v / max * 100)}%" title="${brl(v)}"></i>`).join('')}</div><div class="eixo" aria-hidden="true">${iniciais.map(m => `<span>${m}</span>`).join('')}</div>`; };
+const card = (titulo, corpo) => `<section class="card"><h2>${titulo}</h2>${corpo}</section>`;
+const vazio = t => `<p class="sub">${t}</p>`;
+
+/* ---------- painel ---------- */
+function calcular() {
+  const ref = hoje(), a = A.ano, m = A.mes ? +A.mes : 0, ativo = !!(a || m);
+  const per = d => !ativo || (!!d && (!a || String(d).slice(0, 4) === a) && (!m || +String(d).slice(5, 7) === m));
+  const todas = L('vendas').filter(vendaAtiva), lotes = L('lotes'), vendasPer = todas.filter(v => per(v.data));
+  const ps = todas.flatMap(v => (v.parcelas || []).map(p => ({ v, p })));
+  const distr = L('vendas').filter(v => !vendaAtiva(v) && v.distrato);
+  const pags = [...ps, ...distr.flatMap(v => (v.parcelas || []).map(p => ({ v, p })))].flatMap(x => (x.p.pagamentos || []).map(q => ({ v: x.v, p: x.p, data: q.data, valor: q.valor })));
+  const vencPer = v => vencidasVenda(v).filter(p => per(p.venc));
+  const porSit = s => soma(todas.filter(v => situacaoVenda(v) === s), v => soma(vencPer(v), saldoParcela));
+  const devAbertas = distr.flatMap(devParcelas).filter(d => d.saldo > 0);
+  const vids = new Set(todas.map(v => v.id));
+  const boletos = L('boletos').filter(b => vids.has(b.vendaId) && ['Emitido', 'Registrado'].includes(b.status) && per(b.venc));
+  return {
+    ref, ativo, per, todas, lotes, vendasPer, ps, distr, pags, vencPer, devAbertas, boletos,
+    hoje: soma(pags.filter(q => q.data === ref), q => q.valor),
+    noMes: soma(pags.filter(q => String(q.data).slice(0, 7) === ref.slice(0, 7)), q => q.valor),
+    vendido: soma(vendasPer, v => v.valor),
+    recebido: soma(pags.filter(q => per(q.data)), q => q.valor),
+    aReceber: ativo ? soma(ps.filter(x => per(x.p.venc)), x => saldoParcela(x.p)) : soma(todas, aReceberVenda),
+    atraso: porSit('Em atraso'), inad: porSit('Inadimplente'),
+    nInad: todas.filter(v => situacaoVenda(v) === 'Inadimplente' && vencPer(v).length).length,
+    comissoes: soma(vendasPer, comissaoAPagar),
+    retido: soma(distr.filter(v => per(v.distrato.data)), v => v.distrato.deducoes || 0),
+    prox7: ps.filter(x => saldoParcela(x.p) > 0 && x.p.venc >= ref && x.p.venc <= addDias(ref, 7)).sort((x, y) => x.p.venc.localeCompare(y.p.venc))
+  };
+}
+function devedores(d) {
+  const m = new Map();
+  for (const v of d.todas) {
+    const venc = d.vencPer(v), val = soma(venc, saldoParcela); if (!val) continue;
+    const k = v.clienteId || v.id; const x = m.get(k) || { c: cliente(v.clienteId), id: v.clienteId, val: 0, n: 0, dias: 0, lotes: [] };
+    x.val += val; x.n += venc.length; x.dias = Math.max(x.dias, ...venc.map(p => diasEntre(p.venc, d.ref)));
+    x.lotes.push(`${nomeFilial(v.filialId)} · ${loteNome(loteDe(v))}`); m.set(k, x);
+  }
+  return [...m.values()];
+}
+function projecao(vendas) {
+  const rate = Number(String(A.ipca).replace(',', '.')), valido = Number.isFinite(rate) && rate > -100 && rate <= 100;
+  const inicio = hoje(), base = +inicio.slice(0, 4) * 12 + +inicio.slice(5, 7) - 1, anual = (1 + (valido ? rate : 0) / 100) * 1.07, anos = Array(15).fill(0);
+  for (const v of vendas) {
+    const primeira = (v.parcelas || []).filter(p => p.tipo === 'Mensal' && /^\d{4}-\d{2}-\d{2}$/.test(p.venc)).map(p => p.venc).sort()[0];
+    const desde = d => primeira ? Math.max(0, +d.slice(0, 4) - +primeira.slice(0, 4) - (d.slice(5) < primeira.slice(5) ? 1 : 0)) : 0;
+    for (const p of v.parcelas || []) {
+      const s = saldoParcela(p); if (p.venc < inicio || s <= 0) continue;
+      const off = +p.venc.slice(0, 4) * 12 + +p.venc.slice(5, 7) - 1 - base; if (!(off >= 0 && off < 180)) continue;
+      const n = Math.max(0, desde(p.venc) - desde(inicio));
+      anos[Math.floor(off / 12)] += Math.round(s * (p.tipo === 'Mensal' || p.tipo === 'Intercalada' ? anual ** n : 1));
+    }
+  }
+  return anos;
+}
+function telaPainel() {
+  const d = calcular(), atot = d.atraso + d.inad, devs = devedores(d), ref = d.ref, anoAtual = +ref.slice(0, 4);
+  const cnt = s => d.lotes.filter(l => l.status === s).length, nl = d.lotes.length;
+  const ano = A.ano ? +A.ano : anoAtual, futuro = ano > anoAtual;
+  const fonte = futuro ? d.ps.filter(x => saldoParcela(x.p) > 0).map(x => ({ data: x.p.venc, valor: saldoParcela(x.p) })) : d.ps.flatMap(x => x.p.pagamentos || []);
+  const porMes = Array.from({ length: 12 }, (_, i) => soma(fonte.filter(q => String(q.data).startsWith(`${ano}-${String(i + 1).padStart(2, '0')}`)), q => q.valor));
+  const prox = Array.from({ length: 12 }, (_, i) => addMeses(ref.slice(0, 7) + '-01', i).slice(0, 7));
+  const abertas = d.ps.filter(x => saldoParcela(x.p) > 0 && x.p.venc >= ref);
+  const porProx = prox.map(m => soma(abertas.filter(x => x.p.venc.startsWith(m)), x => saldoParcela(x.p)));
+  const proj = projecao(d.todas);
+  const anos = new Set([0, 1, 2, 3, 4].map(k => anoAtual - k));
+  for (const v of L('vendas')) for (const p of v.parcelas || []) { const y = +p.venc.slice(0, 4); if (y > anoAtual && y <= anoAtual + 5 && saldoParcela(p) > 0) anos.add(y); }
+  const emps = filiaisUsuario().filter(f => A.filial === '*' || f.id === A.filial).map(f => {
+    const vs = d.todas.filter(v => v.filialId === f.id), ls = d.lotes.filter(l => l.filialId === f.id), pp = vs.flatMap(v => v.parcelas || []), vp = vs.filter(v => d.per(v.data));
+    const venc = s => soma(vs.filter(v => situacaoVenda(v) === s), v => soma(d.vencPer(v), saldoParcela));
+    const com = vs.filter(v => d.per(v.data) && !v.comissaoExcluida);
+    return { nome: f.nome, vend: soma(vp, v => v.valor), rec: soma(pp, p => soma((p.pagamentos || []).filter(q => d.per(q.data)), q => q.valor)), atraso: venc('Em atraso'), inad: venc('Inadimplente'), arec: d.ativo ? soma(pp.filter(p => d.per(p.venc)), saldoParcela) : soma(vs, aReceberVenda), nv: ls.filter(l => l.status === 'Vendido').length, nl: ls.length, ct: soma(com, comissaoTotal), cp: soma(com, comissaoPaga), ca: soma(com, comissaoAPagar), cs: soma(com.filter(v => v.comissaoSuspensa), comissaoSaldo) };
+  }).filter(x => x.nl || x.vend || x.rec);
+  const pc = (v, t) => t ? v / t * 100 : 0;
+  const a1 = pc(cnt('Vendido'), nl), a2 = a1 + pc(cnt('Disponível'), nl), a3 = a2 + pc(cnt('Reservado'), nl);
+  const ultimos = d.pags.filter(q => q.data <= ref).sort((x, y) => String(y.data).localeCompare(String(x.data))).slice(0, 5);
+  const vencDev = d.devAbertas.filter(x => x.venc < ref).length;
+  return `<div class="duas"><select id="ano" aria-label="Ano"><option value="">Todos os anos</option>${[...anos].sort((x, y) => y - x).map(y => `<option value="${y}" ${A.ano === String(y) ? 'selected' : ''}>${y}${y > anoAtual ? ' (previsão)' : ''}</option>`).join('')}</select>
+  <select id="mes" aria-label="Mês"><option value="">Todos os meses</option>${MESES.map((n, i) => `<option value="${i + 1}" ${+A.mes === i + 1 ? 'selected' : ''}>${n[0].toUpperCase() + n.slice(1)}</option>`).join('')}</select></div>
+  <section class="hero"><div>Recebido hoje</div><div class="num">${brl(d.hoje)}</div><div class="row" style="border:0"><span>No mês<br><b>${brl(d.noMes)}</b></span><span>Vencem em 7 dias<br><b style="color:#FFC15C">${brl(soma(d.prox7, x => saldoParcela(x.p)))}</b></span></div></section>
+  <div class="duas">
+    ${kpi('venda', 'Valor vendido', brl(d.vendido), `${d.vendasPer.length} vendas ativas`)}
+    ${kpi('din', 'Recebidos', brl(d.recebido), 'Baixas registradas', 'ok')}
+    ${kpi('rel', 'A receber', brl(d.aReceber), d.ativo ? 'Parcelas do período' : 'Vendido menos recebido')}
+    ${kpi('lote', 'Lotes vendidos', `${cnt('Vendido')} de ${nl}`, `${cnt('Disponível')} disponíveis · ${cnt('Reservado')} reservados`)}
+    ${kpi('bol', 'Boletos em aberto', d.boletos.length, brl(soma(d.boletos, b => b.valor)))}
+    ${kpi('com', 'Comissões a pagar', brl(d.comissoes), 'Saldo dos corretores')}
+    ${kpi('dev', 'Devoluções a pagar', brl(soma(d.devAbertas, x => x.saldo)), `${d.devAbertas.length} parcela(s)${vencDev ? ` · ${vencDev} vencida(s)` : ''}`, vencDev ? 'bad' : '')}
+    ${kpi('ret', 'Retido em distratos', brl(d.retido), `${d.distr.length} distrato(s)`, 'ok')}
+  </div>
+  <button class="alerta" data-ir="cobranca"><div>Total em atraso ›</div><div class="num">${brl(atot)}</div><div>${d.recebido ? (atot / d.recebido * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '% dos recebimentos · ' : ''}${devs.length} clientes · ${d.nInad} inadimplente(s)</div><div class="row" style="border:0"><span>Saldo vencido<br><b>${brl(d.atraso)}</b></span><span>Saldo inadimplente<br><b>${brl(d.inad)}</b></span></div></button>
+  ${card(futuro ? `Previsão por mês em ${ano}` : `Recebimentos em ${ano}`, `<div class="sub">Total: <b>${brl(soma(porMes))}</b></div>${grafico(porMes, futuro, [...'JFMAMJJASOND'], 'Valores por mês em ' + ano)}`)}
+  ${card('Próximos 12 meses a receber', `<div class="num" style="font-size:20px;font-weight:700">${brl(soma(porProx))}</div>${grafico(porProx, true, prox.map(m => 'JFMAMJJASOND'[+m.slice(5) - 1]), 'Previsão dos próximos 12 meses')}`)}
+  ${card('Receita projetada em 15 anos', `<label class="sub">IPCA anual estimado (%) + 7% ao ano<input id="ipca" inputmode="decimal" value="${esc(A.ipca)}"></label>${[[1, proj[0]], [2, proj[1]], [3, proj[2]]].map(([n, v]) => `<div class="row"><span>Ano ${n}</span><b>${brl(v)}</b></div>`).join('')}<div class="row"><span>Total em 15 anos</span><b>${brl(soma(proj))}</b></div>`)}
+  ${card('Situação dos lotes', `<div style="display:flex;gap:18px;align-items:center"><div class="rosca" style="background:conic-gradient(var(--azul) 0 ${a1}%,#FF9F1C ${a1}% ${a2}%,#8FB3FF ${a2}% ${a3}%,#9AA5B8 ${a3}% 100%)"><b>${Math.round(a1)}%</b></div><div>${[['var(--azul)', 'Vendidos', 'Vendido'], ['#FF9F1C', 'A vender', 'Disponível'], ['#8FB3FF', 'Reservados', 'Reservado'], ['#9AA5B8', 'Bloqueados', 'Bloqueado']].map(([cor, n, s]) => `<div style="padding:3px 0"><b style="color:${cor}">■</b> ${n}: <b>${cnt(s)}</b></div>`).join('')}</div></div>`)}
+  ${card('Resultados por empresa', emps.map(e => `<div class="row" style="display:block"><b>${esc(e.nome)}</b><div class="grade" style="grid-template-columns:1fr 1fr"><span>Vendas<b>${brl(e.vend)}</b></span><span>Recebido<b class="ok">${brl(e.rec)}</b></span><span>A receber<b>${brl(e.arec)}</b></span><span>Lotes vendidos<b>${e.nv} de ${e.nl}</b></span><span>Em atraso<b class="warn">${brl(e.atraso)}</b></span><span>Inadimplente<b class="bad">${brl(e.inad)}</b></span></div></div>`).join('') || vazio('Sem dados.'))}
+  ${card('Comissões por empresa', emps.filter(e => e.ct).map(e => `<div class="row" style="display:block"><b>${esc(e.nome)}</b><div class="barra" style="background:linear-gradient(90deg,var(--azul) 0 ${pc(e.cp, e.ct)}%,#FF9F1C ${pc(e.cp, e.ct)}% ${pc(e.cp + e.ca, e.ct)}%,#9AA5B8 ${pc(e.cp + e.ca, e.ct)}% 100%)"></div><div class="grade"><span>Pagas<b>${brl(e.cp)}</b></span><span>A pagar<b>${brl(e.ca)}</b></span><span>Suspensas<b>${brl(e.cs)}</b></span></div></div>`).join('') || vazio('Sem comissões no período.'))}
+  ${card('Maiores vencidos', devs.sort((x, y) => y.val - x.val).slice(0, 5).map(x => linha(x.c.nome || '—', x.lotes.join(' / '), brl(x.val))).join('') || vazio('Ninguém em atraso.'))}
+  ${card('Vencem nos próximos 7 dias', d.prox7.slice(0, 8).map(x => linha(cliente(x.v.clienteId).nome || '—', `${x.p.tipo} ${x.p.ref} · ${dataBR(x.p.venc)}`, brl(saldoParcela(x.p)))).join('') || vazio('Nada vencendo nesta semana.'))}
+  ${card('Últimos recebimentos', ultimos.map(q => linha(cliente(q.v.clienteId).nome || '—', `${nomeFilial(q.v.filialId)} · ${dataBR(q.data)}`, brl(q.valor))).join('') || vazio('Nenhum recebimento.'))}`;
+}
+
+/* ---------- clientes ---------- */
+function listaClientes() {
+  const q = norm(A.busca.trim()); if (q.length < 2) return vazio('Digite pelo menos 2 letras do nome, o CPF ou o lote.');
+  const num = onlyDigits(q), vendas = Store.list('vendas').filter(vendaAtiva);
+  const achados = Store.list('clientes').filter(c => norm(c.nome).includes(q) || (num.length >= 3 && onlyDigits(c.cpf).includes(num)) || vendas.some(v => v.clienteId === c.id && norm(loteNome(loteDe(v))).includes(q)))
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  if (!achados.length) return vazio('Nenhum cliente encontrado.');
+  return `<section class="card">${achados.slice(0, 40).map(c => `<button class="row" data-cliente="${esc(c.id)}"><span>${esc(c.nome)}<br><small>${esc(vendas.filter(v => v.clienteId === c.id).map(v => loteNome(loteDe(v))).join(' · ') || 'Sem contrato ativo')}</small></span><span>›</span></button>`).join('')}${achados.length > 40 ? vazio(`Mostrando 40 de ${achados.length}. Refine a busca.`) : ''}</section>`;
+}
+function telaCliente() {
+  const c = Store.get('clientes', A.cliente);
+  if (!c) return `<label class="sub">Buscar por nome, CPF ou lote<input id="busca" type="search" value="${esc(A.busca)}" autocomplete="off"></label><div id="achados">${listaClientes()}</div>`;
+  const ref = hoje(), ids = filiaisUsuario().map(f => f.id);
+  const vendas = Store.list('vendas').filter(v => v.clienteId === c.id && vendaAtiva(v) && ids.includes(v.filialId));
+  return `<button data-cliente="">‹ Voltar à busca</button>
+  ${card(esc(c.nome), `<div class="sub">${esc(c.whatsapp || c.telefone || 'Sem telefone')}${c.cidade ? ' · ' + esc(c.cidade) : ''}</div>${zap(c, `Olá, ${c.nome}!`, 'Chamar no WhatsApp')}`)}
+  ${vendas.map(v => {
+    const ps = [...(v.parcelas || [])].sort((a, b) => a.venc.localeCompare(b.venc));
+    const curtas = [...ps.filter(p => p.venc < ref && saldoParcela(p) > 0), ...ps.filter(p => p.venc >= ref && saldoParcela(p) > 0).slice(0, 3)];
+    const boletos = Store.list('boletos').filter(b => b.vendaId === v.id && ['Emitido', 'Registrado'].includes(b.status) && b.linha).sort((a, b) => a.venc.localeCompare(b.venc));
+    return card(`${esc(nomeFilial(v.filialId))} · ${esc(loteNome(loteDe(v)))}`, `<span class="tag st-${situacaoVenda(v) === 'Em dia' || situacaoVenda(v) === 'Quitado' ? 'D' : 'R'}">${situacaoVenda(v)}</span>
+    <div class="row" style="border:0"><span>Pago<br><b class="ok">${brl(recebidoVenda(v))}</b></span><span>Em aberto<br><b>${brl(saldoVenda(v))}</b></span></div>
+    ${(A.todasParc ? ps : curtas).map(p => { const s = statusParcela(p, ref); return linha(`${p.tipo} ${p.ref}`, 'Vence ' + dataBR(p.venc), brl(saldoParcela(p) || totalParcela(p)), `<br><span class="tag st-${s === 'Paga' ? 'D' : s === 'Vencida' ? 'R' : 'V'}">${s}</span>`); }).join('')}
+    <button data-parcelas>${A.todasParc ? 'Mostrar menos' : `Ver todas as ${ps.length} parcelas`}</button>
+    ${boletos.slice(0, 3).map(b => `<div class="row" style="display:block">Boleto de ${dataBR(b.venc)} · <b>${brl(b.valor)}</b><br><small style="overflow-wrap:anywhere">${esc(b.linha)}</small>${zap(c, `Olá, ${c.nome}! Segue a linha digitável do boleto de ${brl(b.valor)}, vencimento ${dataBR(b.venc)}:\n${b.linha}`, 'Enviar boleto no WhatsApp')}<button data-copiar="${esc(b.linha)}" style="width:100%;margin-top:8px">Copiar linha digitável</button></div>`).join('')}`);
+  }).join('') || vazio('Sem contrato ativo nas suas empresas.')}`;
+}
+
+/* ---------- cobrança ---------- */
+function telaCobranca() {
+  const d = calcular(), devs = devedores(d).sort((a, b) => b.dias - a.dias);
+  return `<div class="alerta" style="border:1px solid var(--badline)"><div class="num">${brl(soma(devs, x => x.val))}</div>vencido · ${devs.length} clientes · maiores atrasos primeiro${d.ativo ? ' · no período escolhido no Painel' : ''}</div>
+  ${devs.map(x => `<section class="card"><button class="row" style="border:0" data-abrir="${esc(x.id)}"><span><b>${esc(x.c.nome || '—')}</b><br><small>${esc(x.lotes.join(' / '))} · ${x.n} parcela(s)</small></span><span><b>${brl(x.val)}</b><br><small class="bad">${x.dias} dias</small></span></button>${zap(x.c, `Olá, ${x.c.nome}! Identificamos ${x.n} parcela(s) em atraso, no total de ${brl(x.val)} (sem encargos atualizados). Podemos ajudar a regularizar?`, 'Cobrar no WhatsApp')}</section>`).join('') || vazio('Nenhum cliente em atraso.')}`;
+}
+
+/* ---------- lotes ---------- */
+const SIGLA = { 'Disponível': 'D', 'Reservado': 'R', 'Vendido': 'V', 'Bloqueado': 'B' };
+function telaLotes() {
+  const comLotes = new Set(L('lotes').map(l => l.empId));
+  const emps = Store.list('empreendimentos').filter(e => comLotes.has(e.id)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (!emps.length) return vazio('Nenhum lote nesta empresa.');
+  if (!emps.some(e => e.id === A.emp)) A.emp = emps[0].id;
+  const ord = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric: true });
+  const lotes = Store.list('lotes').filter(l => l.empId === A.emp).sort((a, b) => ord(a.quadra, b.quadra) || ord(a.numero, b.numero));
+  const sel = lotes.find(l => l.id === A.lote), venda = sel && Store.list('vendas').find(v => v.loteId === sel.id && vendaAtiva(v));
+  return `<select id="emp" aria-label="Empreendimento">${emps.map(e => `<option value="${esc(e.id)}" ${e.id === A.emp ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>
+  <div class="duas">${Object.entries(SIGLA).map(([s, k]) => `<div class="card st-${k}" style="text-align:center;background:var(--${{ D: 'dbg', R: 'rbg', V: 'vbg', B: 'line' }[k]})"><b class="num" style="font-size:20px">${lotes.filter(l => l.status === s).length}</b><br>${s} (${k})</div>`).join('')}</div>
+  ${[...new Set(lotes.map(l => l.quadra))].map(q => card('Quadra ' + esc(q || '—'), `<div class="lotes">${lotes.filter(l => l.quadra === q).map(l => `<button class="st-${SIGLA[l.status] || 'B'}" data-lote="${esc(l.id)}" aria-pressed="${l.id === A.lote}" aria-label="Lote ${esc(l.numero)}, ${esc(l.status)}">${esc(l.numero)} ${SIGLA[l.status] || ''}</button>`).join('')}</div>`)).join('')}
+  ${sel ? `<div class="fixo" role="status"><b>${esc(loteNome(sel))}</b> · ${esc(sel.status)}<br>Preço ${brl(sel.preco)}${sel.area ? ' · ' + esc(sel.area) + ' m²' : ''}${venda ? `<br><button data-abrir="${esc(venda.clienteId)}" style="margin-top:8px;background:transparent;border-color:#9DBBFF;color:#fff">${esc(cliente(venda.clienteId).nome || '—')} ›</button>` : sel.reservaPara ? '<br>Reservado para ' + esc(sel.reservaPara) : ''}</div>` : vazio('Toque em um lote para ver os detalhes.')}`;
+}
+
+/* ---------- casca ---------- */
+const TELAS = { painel: ['Painel', telaPainel, 'painel'], cliente: ['Clientes', telaCliente, 'clientes'], cobranca: ['Cobrança', telaCobranca, 'inadimplencia'], lotes: ['Lotes', telaLotes, 'lotes'] };
+const temaAtual = () => document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro';
+function render() {
+  if (!A.user) return login();
+  const permitidas = Object.entries(TELAS).filter(([, t]) => pode(A.user, t[2]));
+  if (!permitidas.some(([k]) => k === A.view)) A.view = permitidas[0][0];
+  const fs = filiaisUsuario();
+  let corpo; try { corpo = TELAS[A.view][1](); } catch (e) { console.error(e); corpo = `<div class="erro">Erro ao montar a tela: ${esc(e.message)}</div>`; }
+  $('#app').innerHTML = `<header class="top"><div class="linha"><img src="${LOGO_ICON}" alt="TRAXUP"><h1>${TELAS[A.view][0]}</h1><button data-atualizar aria-label="Atualizar dados">↻</button><button data-tema>${temaAtual() === 'claro' ? 'Escuro' : 'Claro'}</button><button data-sair>Sair</button></div>
+  ${A.view !== 'cliente' && fs.length > 1 ? `<div class="chips">${[{ id: '*', nome: 'Todas' }, ...fs].map(f => `<button data-filial="${esc(f.id)}" aria-pressed="${A.filial === f.id}">${esc(f.nome)}</button>`).join('')}</div>` : ''}</header>
+  <main>${corpo}<p class="sub" style="text-align:center">Atualizado às ${A.carregado.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · somente consulta</p></main>
+  <nav>${permitidas.map(([k, t]) => `<button data-ir="${k}" ${k === A.view ? 'aria-current="page"' : ''}>${t[0]}</button>`).join('')}</nav>`;
+}
+function login(erro = '') {
+  const ult = guarda('localStorage', s => JSON.parse(s.getItem('traxup_app_login') || '{}')) || {};
+  $('#app').innerHTML = `<form class="login"><img src="${LOGO_ICON}" alt="TRAXUP"><h1>TRAXUP Imob Admin</h1>${erro ? `<div class="erro" role="alert">${esc(erro)}</div>` : ''}
+  <label>Código da empresa<input name="codigo" inputmode="numeric" autocomplete="organization" value="${esc(ult.codigo || '')}"></label>
+  <label>Login ou e-mail<input name="login" autocomplete="username" required value="${esc(ult.login || '')}"></label>
+  <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+  <label class="marcar"><input type="checkbox" name="manter"> Manter conectado neste aparelho</label>
+  <button type="submit">Entrar</button></form>`;
+}
+const esquecer = () => { for (const a of ['sessionStorage', 'localStorage']) guarda(a, s => s.removeItem(CHAVE)); };
+function sair(msg = '') {
+  if (Store.token) fetch('api/logout', { method: 'POST', headers: Store.authH() }).catch(() => { });
+  esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg);
+}
+async function carregar(userId) {
+  await Store.loadAll();
+  const u = Store.get('usuarios', userId);
+  if (!u || u.perfil === 'Corretor' || !pode(u, 'painel')) throw Error('Este app é para a administração. Corretores usam o endereço /corretor.');
+  A.user = u; A.carregado = new Date(); render();
+}
+async function entrar(form) {
+  const f = Object.fromEntries(new FormData(form)); const botao = form.querySelector('button'); botao.disabled = true; botao.textContent = 'Entrando…';
+  try {
+    const r = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: f.login, senha: f.senha, codigo: f.codigo }) });
+    const j = await r.json(); if (!r.ok) throw Error(j.error || 'Não foi possível entrar.');
+    Store.token = j.token; await carregar(j.userId);
+    guarda('localStorage', s => s.setItem('traxup_app_login', JSON.stringify({ codigo: f.codigo, login: f.login })));
+    esquecer(); guarda(f.manter ? 'localStorage' : 'sessionStorage', s => s.setItem(CHAVE, JSON.stringify({ userId: j.userId, token: j.token })));
+  } catch (e) { sair(e.message === 'Failed to fetch' ? 'Sem conexão com o servidor.' : e.message); }
+}
+async function atualizar() {
+  try { await carregar(A.user.id); } catch (e) { if (/Sessão|Acesso|bloque/i.test(e.message)) sair(e.message); else alert('Não foi possível atualizar. Verifique a conexão.'); }
+}
+
+document.addEventListener('submit', e => { e.preventDefault(); entrar(e.target); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !A.user) return; const d = b.dataset;
+  if ('sair' in d) return sair();
+  if ('atualizar' in d) return atualizar();
+  if ('copiar' in d) return navigator.clipboard?.writeText(d.copiar).then(() => { b.textContent = 'Copiado'; }, () => { b.textContent = 'Não foi possível copiar'; });
+  if ('tema' in d) { const t = temaAtual() === 'claro' ? 'escuro' : 'claro'; document.documentElement.dataset.tema = t; guarda('localStorage', s => s.setItem('traxup_app_tema', t)); }
+  else if (d.ir) { A.view = d.ir; if (d.ir === 'cliente') A.cliente = ''; scrollTo(0, 0); }
+  else if (d.filial) A.filial = d.filial;
+  else if ('cliente' in d) { A.cliente = d.cliente; A.todasParc = false; scrollTo(0, 0); }
+  else if (d.abrir) { A.view = 'cliente'; A.cliente = d.abrir; A.todasParc = false; scrollTo(0, 0); }
+  else if ('parcelas' in d) A.todasParc = !A.todasParc;
+  else if (d.lote) A.lote = d.lote;
+  else return;
+  render();
+});
+document.addEventListener('change', e => { const id = e.target.id; if (['ano', 'mes', 'emp', 'ipca'].includes(id)) { A[id] = e.target.value; if (id === 'emp') A.lote = ''; render(); } });
+document.addEventListener('input', e => { if (e.target.id === 'busca') { A.busca = e.target.value; $('#achados').innerHTML = listaClientes(); } });
+
+document.documentElement.dataset.tema = guarda('localStorage', s => s.getItem('traxup_app_tema')) || 'escuro';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(() => { });
+(async () => {
+  const s = guarda('sessionStorage', x => JSON.parse(x.getItem(CHAVE))) || guarda('localStorage', x => JSON.parse(x.getItem(CHAVE)));
+  if (!s?.token) return login();
+  Store.token = s.token;
+  try { await carregar(s.userId); } catch (e) { sair(e.message); }
+})();
+</script>
+</body></html>
