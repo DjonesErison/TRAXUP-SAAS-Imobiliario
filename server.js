@@ -31,6 +31,7 @@ BB.oauth = BB.ambiente === 'producao' ? 'https://oauth.bb.com.br/oauth/token' : 
 BB.api = BB.ambiente === 'producao' ? 'https://api.bb.com.br/cobrancas/v2' : 'https://api.hm.bb.com.br/cobrancas/v2';
 const COLS = ['filiais', 'usuarios', 'empreendimentos', 'lotes', 'clientes', 'vendas', 'boletos', 'extratos', 'webhooks', 'modelos', 'config', 'plantas', 'logs', 'solicitacoes', 'notificacoes', 'assinaturas', 'corretores'];
 const ADMIN_ONLY = new Set(['usuarios', 'filiais']);
+const ehAdmin = u => ['Administrador', 'Suporte'].includes(u?.perfil); // Suporte tem o mesmo acesso do Administrador
 const criarAssistente = require('./assistente.js');
 
 /* ---------- bases por cliente (multiempresa) ----------
@@ -129,7 +130,7 @@ async function gravarComoCorretor(req, res, u, col, id) {
   return nao();
 }
 async function acessoCorretor(req, res, user) {
-  if (!['Administrador', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente liberam acesso de corretor.' });
+  if (!['Administrador', 'Suporte', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente liberam acesso de corretor.' });
   const b = await readJSON(req, 1e4); const c = db.corretores[b.corretorId]; if (!c) return send(res, 404, { error: 'Corretor não encontrado.' });
   let u = c.usuarioId && db.usuarios[c.usuarioId];
   if (b.liberar) {
@@ -226,7 +227,7 @@ async function baixarBoleto(id) {
 /* ---------- rotas ---------- */
 
 /* ---------- Painel do cliente (somente leitura) ---------- */
-const PORTAL_STAFF = new Set(['Administrador', 'Gerente', 'Financeiro']);
+const PORTAL_STAFF = new Set(['Administrador', 'Suporte', 'Gerente', 'Financeiro']);
 function novaSessaoCliente(clienteId) { const t = crypto.randomBytes(32).toString('hex'); sessions.set(t, { tipo: 'cliente', clienteId, tn: atual().codigo, exp: Date.now() + 4 * 3600e3 }); saveSessions(); return t; }
 function clienteDa(req) {
   const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, ''); const s = sessions.get(t);
@@ -776,7 +777,7 @@ async function rotas(req, res, url, p, ip) {
           else if (acao === 'anexar') { Object.assign(a, salvarPdf(vid, base64), { nomeOriginal: String(nomeArquivo || '').slice(0, 120), status: 'Assinado', origem: 'equipe', enviadoEm: new Date().toISOString(), enviadoPor: user.nome, conferidoEm: new Date().toISOString(), conferidoPor: user.nome, obs: String(obs || '').slice(0, 300) }); historicoAss(a, 'Contrato assinado anexado pela equipe', user.nome); }
           else if (acao === 'conferir') { if (!a.arquivo) return send(res, 400, { error: 'Não há PDF anexado.' }); Object.assign(a, { status: 'Assinado', conferidoEm: new Date().toISOString(), conferidoPor: user.nome }); historicoAss(a, 'Assinatura conferida', user.nome); }
           else if (acao === 'recusar') { Object.assign(a, { status: 'Aguardando assinatura', motivo: String(obs || '').slice(0, 300) }); delete a.conferidoEm; historicoAss(a, 'Arquivo do cliente recusado: ' + (obs || 'sem motivo'), user.nome); }
-          else if (acao === 'remover') { if (!['Administrador', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente.' }); Object.assign(a, { status: 'Não enviado' }); delete a.arquivo; historicoAss(a, 'Anexo removido', user.nome); }
+          else if (acao === 'remover') { if (!['Administrador', 'Suporte', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente.' }); Object.assign(a, { status: 'Não enviado' }); delete a.arquivo; historicoAss(a, 'Anexo removido', user.nome); }
           else return send(res, 400, { error: 'Ação inválida.' });
           db.assinaturas[vid] = a; persist(); return send(res, 200, { ok: true, assinatura: a });
         }
@@ -804,7 +805,7 @@ async function rotas(req, res, url, p, ip) {
       }
       return send(res, 200, cacheIndice[ck].dados);
     }
-    if (p === '/api/mercado' && req.method === 'GET') return send(res, 200, await dadosMercado(url.searchParams.get('forcar') === '1' && user.perfil === 'Administrador'), { 'Cache-Control': 'no-store' });
+    if (p === '/api/mercado' && req.method === 'GET') return send(res, 200, await dadosMercado(url.searchParams.get('forcar') === '1' && ehAdmin(user)), { 'Cache-Control': 'no-store' });
     if (p === '/api/cessao/termo') { // termo de cessão de direitos assinado (PDF ou imagem), guardado junto dos contratos da venda
       if (user.perfil === 'Corretor') return send(res, 403, { error: 'Sem permissão.' });
       if (req.method === 'POST') {
@@ -827,7 +828,7 @@ async function rotas(req, res, url, p, ip) {
       if (req.method === 'GET') return send(res, 200, { layout: db.layouts[user.id] || null });
       if (req.method === 'PUT') { const { layout } = await readJSON(req, 2e5); if (!layout || typeof layout !== 'object' || Array.isArray(layout)) return send(res, 400, { error: 'Organização inválida.' }); db.layouts[user.id] = layout; persist(); return send(res, 200, { ok: true }); }
     }
-    if (p === '/api/email/teste' && req.method === 'POST') { if (user.perfil !== 'Administrador') return send(res, 403, { error: 'Apenas administradores.' }); const { para } = await readJSON(req, 1e4); await enviarEmail({ para: String(para || user.email || '').trim(), assunto: 'Teste de envio — TRAXUP Imobiliário', html: '<p style="font-family:Arial">Tudo certo! O envio de e-mails do <b>TRAXUP Imobiliário</b> está funcionando.</p>', texto: 'Tudo certo! O envio de e-mails do TRAXUP Imobiliário está funcionando.' }); return send(res, 200, { ok: true }); }
+    if (p === '/api/email/teste' && req.method === 'POST') { if (!ehAdmin(user)) return send(res, 403, { error: 'Apenas administradores.' }); const { para } = await readJSON(req, 1e4); await enviarEmail({ para: String(para || user.email || '').trim(), assunto: 'Teste de envio — TRAXUP Imobiliário', html: '<p style="font-family:Arial">Tudo certo! O envio de e-mails do <b>TRAXUP Imobiliário</b> está funcionando.</p>', texto: 'Tudo certo! O envio de e-mails do TRAXUP Imobiliário está funcionando.' }); return send(res, 200, { ok: true }); }
     if (p.startsWith('/api/portal-admin/')) return await rotaPortalAdmin(req, res, p, user);
     if (p === '/api/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, '')); saveSessions(); return send(res, 200, { ok: true }); }
     if (p === '/api/data' && req.method === 'GET') { if (user.perfil === 'Corretor') return send(res, 200, dadosCorretor(user), { 'Cache-Control': 'no-store' }); const out = {}; for (const c of COLS) out[c] = Object.values(db[c]).map(o => c === 'usuarios' ? semSegredo(o) : o); return send(res, 200, out, { 'Cache-Control': 'no-store' }); }
@@ -835,12 +836,14 @@ async function rotas(req, res, url, p, ip) {
     const m = p.match(/^\/api\/data\/([a-z]+)\/([A-Za-z0-9_.:@+~-]{1,120})$/);
     if (m) {
       const [, col, id] = m; if (!COLS.includes(col)) return send(res, 404, { error: 'Coleção desconhecida.' });
-      if (ADMIN_ONLY.has(col) && user.perfil !== 'Administrador') return send(res, 403, { error: 'Apenas administradores podem alterar ' + col + '.' });
+      if (ADMIN_ONLY.has(col) && !ehAdmin(user)) return send(res, 403, { error: 'Apenas administradores podem alterar ' + col + '.' });
       if (user.perfil === 'Corretor') return await gravarComoCorretor(req, res, user, col, id);
-      if (col === 'corretores' && !['Administrador', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente cadastram corretores.' });
+      if (col === 'corretores' && !['Administrador', 'Suporte', 'Gerente'].includes(user.perfil)) return send(res, 403, { error: 'Apenas Administrador ou Gerente cadastram corretores.' });
       if (req.method === 'PUT') {
         const o = await readJSON(req); if (!o || typeof o !== 'object' || Array.isArray(o)) return send(res, 400, { error: 'Registro inválido.' }); o.id = id;
-        if (col === 'usuarios') { const old = db.usuarios[id]; if (!o.hash && old) { o.salt = old.salt; o.hash = old.hash; } if (!o.hash) return send(res, 400, { error: 'Defina uma senha para o novo usuário.' }); if (id === user.id && o.perfil !== 'Administrador') return send(res, 400, { error: 'Você não pode rebaixar o próprio perfil.' }); }
+        if (col === 'usuarios') { const old = db.usuarios[id]; if (!o.hash && old) { o.salt = old.salt; o.hash = old.hash; } if (!o.hash) return send(res, 400, { error: 'Defina uma senha para o novo usuário.' }); const outroAdm = Object.values(db.usuarios).some(x => x.id !== id && x.perfil === 'Administrador' && x.ativo !== false);
+          if (old?.perfil === 'Administrador' && (o.perfil !== 'Administrador' || o.ativo === false) && !outroAdm) return send(res, 400, { error: 'Este é o único administrador ativo. Cadastre outro antes de mudar o perfil ou inativar.' });
+          if (id === user.id && o.perfil !== user.perfil) return send(res, 400, { error: 'Você não pode rebaixar o próprio perfil.' }); }
         // trava contra tela desatualizada: só grava se o registro no servidor ainda for a versão que a tela carregou
         const exist = db[col][id], base = req.headers['x-base-versao'];
         if (exist && (base === undefined || String(base) !== String(exist.atualizadoEm || ''))) {
@@ -850,11 +853,11 @@ async function rotas(req, res, url, p, ip) {
         if (col === 'vendas') codigoDaVenda(o);
         db[col][id] = o; persist(); return send(res, 200, { ok: true, ...(col === 'vendas' ? { codigo: o.codigo } : {}) });
       }
-      if (req.method === 'DELETE') { if (['vendas', 'clientes'].includes(col) && user.perfil !== 'Administrador') return send(res, 403, { error: 'Apenas administradores podem excluir ' + col + '.' }); if (col === 'usuarios' && id === user.id) return send(res, 400, { error: 'Você não pode excluir o próprio usuário.' }); delete db[col][id]; persist(); return send(res, 200, { ok: true }); }
+      if (req.method === 'DELETE') { if (['vendas', 'clientes'].includes(col) && !ehAdmin(user)) return send(res, 403, { error: 'Apenas administradores podem excluir ' + col + '.' }); if (col === 'usuarios' && id === user.id) return send(res, 400, { error: 'Você não pode excluir o próprio usuário.' }); if (col === 'usuarios' && db.usuarios[id]?.perfil === 'Administrador' && !Object.values(db.usuarios).some(x => x.id !== id && x.perfil === 'Administrador' && x.ativo !== false)) return send(res, 400, { error: 'Este é o único administrador ativo. Cadastre outro antes de excluir.' }); delete db[col][id]; persist(); return send(res, 200, { ok: true }); }
       return send(res, 405, { error: 'Método não permitido.' });
     }
     if (p === '/api/backups' || p.startsWith('/api/backups/')) {
-      if (user.perfil !== 'Administrador') return send(res, 403, { error: 'Apenas administradores.' });
+      if (!ehAdmin(user)) return send(res, 403, { error: 'Apenas administradores.' });
       if (p === '/api/backups' && req.method === 'GET') { const BK_DIR = atual().bkDir; fs.mkdirSync(BK_DIR, { recursive: true }); const list = fs.readdirSync(BK_DIR).filter(x => x.endsWith('.json')).map(n => { const st = fs.statSync(path.join(BK_DIR, n)); return { nome: n, data: st.mtime.toISOString(), tamanho: st.size }; }).sort((a, b) => b.data.localeCompare(a.data)); return send(res, 200, { backups: list }); }
       if (p === '/api/backups' && req.method === 'POST') { gravarTenant(atual()); return send(res, 200, { nome: backupAgora('-manual') }); }
       const nome = decodeURIComponent(p.slice('/api/backups/'.length)); const BK_DIR = atual().bkDir; if (!/^db_[\w.-]+\.json$/.test(nome) || !fs.existsSync(path.join(BK_DIR, nome))) return send(res, 404, { error: 'Backup não encontrado.' });

@@ -62,7 +62,7 @@ scripts/              instalação e scripts de manutenção (seção 7)
 | **Vendas** | Entrada, mensais e intercaladas; código sequencial da venda; colunas de entrada, total mensal, intercalada e recebido; vendido por |
 | **Contratos** | Contrato gerado a partir do modelo da empresa; assinatura pelo gov.br (liberar, receber PDF assinado, conferir) |
 | **Contas a Receber** | Abas por situação, filtros por cliente, mês, ano e datas; baixa total ou parcial em duas etapas; editar parcela (tipo, vencimento, valor, motivo); parcela avulsa com quantidade e repetição mensal; estorno; reajuste em lote |
-| **Assistente** | Chat para consultar parcelas e corrigir vencimentos (API do Claude). A IA só propõe: a tela mostra a prévia e o servidor grava depois do Confirmar, com cópia da base, histórico e Desfazer. Parcelas com pagamento nunca mudam; CPF/CNPJ digitados não saem do servidor. Só Administrador e Suporte (este, nas filiais liberadas), só nas bases de `ASSISTENTE_CLIENTES` (vazio = base padrão), com limite diário. Requer `ANTHROPIC_API_KEY` no `.env` |
+| **Assistente** | Chat para consultar parcelas e corrigir vencimentos (API do Claude). A IA só propõe: a tela mostra a prévia e o servidor grava depois do Confirmar, com cópia da base, histórico e Desfazer. Parcelas com pagamento nunca mudam; CPF/CNPJ digitados não saem do servidor. Só Administrador e Suporte, só nas bases de `ASSISTENTE_CLIENTES` (vazio = base padrão), com limite diário. Requer `ANTHROPIC_API_KEY` no `.env` |
 | **Inadimplência** | Em atraso (parcelas vencidas) e inadimplente (marcado na venda); maior atraso; envio ao Discord |
 | **Boletos** | Padrão FEBRABAN do BB (convênio de 7 dígitos, carteira 17), ficha de compensação, emissão em lote e registro na API de Cobrança v2 do BB com Pix; solicitações vindas do Painel do Cliente |
 | **Conciliação bancária** | Importa OFX ou CSV, evita duplicados, sugere a parcela de cada crédito (nosso número, valor, nome, data), conciliação em massa e desfazer |
@@ -74,7 +74,7 @@ scripts/              instalação e scripts de manutenção (seção 7)
 | **Mensagens Discord** | Webhooks por canal, modelos prontos e salvos, histórico de envios |
 | **Modelos de contrato** | Importa .docx/.txt/.html e troca os dados por variáveis (`{{cliente.nome}}`, `{{venda.valor_extenso}}`, `{{tabela_parcelas}}`…) |
 | **Filiais / Configurações** | Dados da empresa, conta e convênio de boleto, juros e multa, modelo de termo de distrato por filial; e-mail de envio; backup completo e restauração |
-| **Usuários** | Perfis Administrador, Gerente, Financeiro, Comercial, Corretor e Suporte (usa o Assistente e corrige contratos; não gerencia usuários, filiais nem backups, e não exclui vendas ou clientes), com acesso às filiais escolhidas; excluir (não deixa excluir a si mesmo nem o último administrador) |
+| **Usuários** | Perfis Administrador, Gerente, Financeiro, Comercial, Corretor e Suporte (mesmo acesso do Administrador), com acesso às filiais escolhidas; excluir (não deixa excluir a si mesmo nem o último administrador) |
 
 Em todas as telas: exportar Excel (.xlsx real) e PDF, ordenar por coluna, tema claro/escuro, menu recolhível, versão para celular (tabelas viram cartões, menu por gesto). Valores sempre em reais por extenso (ex.: R$ 11.013.000,00), sem abreviar.
 

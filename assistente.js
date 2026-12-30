@@ -49,10 +49,8 @@ module.exports = function criarAssistente({ db, codigoAtual, padrao, backup, gra
   const liberado = () => LIBERADOS.has(codigoAtual());
   const status = u => ({ liberado: liberado() && permitido(u), configurado: !!CHAVE });
 
-  // Administrador vê todas as empresas; Suporte, só as filiais liberadas no cadastro dele
-  const veFilial = (u, id) => u.perfil === 'Administrador' || (u.filiais || []).includes('*') || (u.filiais || []).includes(id);
   const permitido = u => ['Administrador', 'Suporte'].includes(u?.perfil);
-  const ativos = ctx => Object.values(db.vendas).filter(v => v.status !== 'Distratado' && veFilial(ctx.user, v.filialId));
+  const ativos = () => Object.values(db.vendas).filter(v => v.status !== 'Distratado');
   const nomeCli = v => db.clientes[v.clienteId]?.nome || '(sem cliente)', nomeFil = v => db.filiais[v.filialId]?.nome || '';
   const boletosDe = ids => Object.values(db.boletos).filter(b => ['Emitido', 'Registrado'].includes(b.status) && ids.has(b.parcelaId));
   function contrato(n, ctx) { const r = ativos(ctx).filter(v => norm(v.numero) === norm(n)); if (r.length !== 1) throw erro(r.length ? `Há mais de um contrato com o número ${n}.` : `Contrato ${n} não encontrado entre os ativos.`); return r[0]; }
@@ -122,7 +120,7 @@ module.exports = function criarAssistente({ db, codigoAtual, padrao, backup, gra
     if (!liberado()) throw erro('O Assistente não está liberado para esta empresa.', 403);
     const itens = [...new Set(Array.isArray(ids) ? ids : [])].map(id => propostas.get(id)); if (!itens.length || itens.some(x => !x || x.exp < Date.now() || x.tenant !== codigoAtual() || x.userId !== user.id)) throw erro('Esta prévia venceu ou foi substituída. Faça o pedido de novo.', 409);
     // confere tudo antes de gravar qualquer coisa
-    const plano = itens.map(({ p }) => { const v = db.vendas[p.vendaId]; if (!v || v.status === 'Distratado' || !veFilial(user, v.filialId)) throw erro(`O contrato ${p.contrato} não está mais ativo.`, 409); return { p, v, alvo: p.mudancas.map(m => { const x = (v.parcelas || []).find(y => y.id === m.id); if (!x || x.venc !== m.de || paga(x)) throw erro(`O contrato ${p.contrato} mudou depois da prévia. Nada foi gravado: faça o pedido de novo.`, 409); return { x, m }; }) }; });
+    const plano = itens.map(({ p }) => { const v = db.vendas[p.vendaId]; if (!v || v.status === 'Distratado') throw erro(`O contrato ${p.contrato} não está mais ativo.`, 409); return { p, v, alvo: p.mudancas.map(m => { const x = (v.parcelas || []).find(y => y.id === m.id); if (!x || x.venc !== m.de || paga(x)) throw erro(`O contrato ${p.contrato} mudou depois da prévia. Nada foi gravado: faça o pedido de novo.`, 409); return { x, m }; }) }; });
     const copia = backup('-assistente'), em = new Date().toISOString(), lote = crypto.randomUUID(); let total = 0; const vendas = new Map();
     for (const { p, v, alvo } of plano) {
       const desc = `vencimento ${p.tipo.toLowerCase()} ${p.regra} (assistente)`;
