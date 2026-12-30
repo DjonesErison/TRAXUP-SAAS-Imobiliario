@@ -43,10 +43,17 @@ function criarPush({ dataDir, raiz, abrirTenant, bloqueado, contato = 'mailto:su
   const pub = Buffer.from(chaves.publica, 'base64url');
   const chavePrivada = crypto.createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', d: chaves.privada, x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)) } });
   let estado; try { estado = JSON.parse(fs.readFileSync(arqEstado, 'utf8')); } catch { estado = {}; }
-  estado.inscritos ||= {}; estado.tenants ||= {};
+  estado.inscritos ||= {}; estado.tenants ||= {}; estado.avisos ||= {};
   const salvar = () => gravar(arqEstado, estado);
 
+  // últimos avisos de cada usuário: o app lê daqui, sem depender do toque na notificação (o iPhone nem sempre repassa)
+  function registrar(tn, userId, m) {
+    const k = tn + '|' + userId, em = agora().getTime();
+    const lista = (estado.avisos[k] || []).filter(a => a.tag !== m.tag || a.corpo !== m.corpo);
+    estado.avisos[k] = [{ titulo: m.titulo, corpo: m.corpo, tag: m.tag, em }, ...lista].slice(0, 20); salvar();
+  }
   async function enviar(insc, msg) {
+    registrar(insc.tn, insc.userId, msg);
     const aud = new URL(insc.endpoint).origin;
     const jwt = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' + b64u(JSON.stringify({ aud, exp: Math.floor(agora().getTime() / 1000) + 12 * 3600, sub: contato }));
     const ass = crypto.sign('sha256', Buffer.from(jwt), { key: chavePrivada, dsaEncoding: 'ieee-p1363' });
@@ -147,6 +154,7 @@ function criarPush({ dataDir, raiz, abrirTenant, bloqueado, contato = 'mailto:su
   return {
     chavePublica: chaves.publica,
     verificar,
+    recentes: (tn, userId) => estado.avisos[tn + '|' + userId] || [],
     inscrever(tn, user, sub) {
       const endpoint = String(sub?.endpoint || ''), p256dh = String(sub?.keys?.p256dh || ''), auth = String(sub?.keys?.auth || '');
       let u; try { u = new URL(endpoint); } catch { u = null; }

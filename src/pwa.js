@@ -37,7 +37,7 @@ const card = (titulo, corpo) => `<section class="card"><h2>${titulo}</h2>${corpo
 const vazio = t => `<p class="sub">${t}</p>`;
 
 /* ---------- notificações ---------- */
-const N = { insc: null, msg: '' };
+const N = { insc: null, msg: '', avisos: [] };
 const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const apiPush = async (rota, corpo) => {
   const r = await fetch('api/push/' + rota, { method: corpo ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...Store.authH() }, ...(corpo ? { body: JSON.stringify(corpo) } : {}) });
@@ -56,7 +56,7 @@ async function notificacoes(acao) {
       const reg = await navigator.serviceWorker.ready, { chave } = await apiPush('chave');
       const insc = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(chave) });
       await apiPush('inscrever', { inscricao: insc.toJSON() }); N.insc = insc; N.msg = 'Notificações ativadas.';
-    } else if (acao === 'teste') { await apiPush('teste', { endpoint: N.insc.endpoint }); N.msg = 'Teste enviado. Deve chegar em alguns segundos.'; }
+    } else if (acao === 'teste') { await apiPush('teste', { endpoint: N.insc.endpoint }); N.msg = 'Teste enviado. Deve chegar em alguns segundos.'; setTimeout(conferirAvisos, 1500); }
     else { await apiPush('sair', { endpoint: N.insc.endpoint }); await N.insc.unsubscribe(); N.insc = null; N.msg = 'Notificações desativadas neste aparelho.'; }
   } catch (e) { N.msg = e.message; }
   render();
@@ -73,10 +73,27 @@ async function verAviso() {
   if (!A.user || !('caches' in window)) return;
   const c = await caches.open('traxup-aviso'), r = await c.match('/aviso-aberto'); if (!r) return;
   const d = await r.json(); if (d.u !== A.user.id) return;
-  await c.delete('/aviso-aberto'); fecharAviso();
+  await c.delete('/aviso-aberto'); mostrarAviso(d);
+}
+function mostrarAviso(d) {
+  fecharAviso();
   document.body.insertAdjacentHTML('beforeend', `<div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo"><div class="card"><h2 id="avisoTitulo">${esc(d.titulo)}</h2><p>${esc(d.corpo)}</p>
   <div class="duas">${pode(A.user, 'inadimplencia') ? '<button data-aviso="cobranca">Ver cobrança</button>' : '<span></span>'}<button data-aviso="fechar">Fechar</button></div></div></div>`);
 }
+
+/* busca no servidor os avisos do usuário e abre o mais novo que ele ainda não viu */
+async function buscarAvisos() {
+  if (!A.user) return;
+  const id = A.user.id, { avisos } = await apiPush('recentes'); if (A.user?.id !== id) return;
+  const mudou = avisos[0]?.em !== N.avisos[0]?.em; N.avisos = avisos;
+  const chave = 'traxup_app_visto_' + id, visto = +guarda('localStorage', s => s.getItem(chave)) || 0;
+  if (avisos[0] && avisos[0].em > visto) {
+    guarda('localStorage', s => s.setItem(chave, String(avisos[0].em)));
+    if (!$('#aviso')) mostrarAviso(avisos[0]);
+  }
+  if (mudou && A.view === 'painel') render();
+}
+const conferirAvisos = () => { if (A.user && !document.hidden) verAviso().catch(() => { }).then(buscarAvisos).catch(() => { }); };
 
 /* ---------- painel ---------- */
 function calcular() {
@@ -175,7 +192,8 @@ function telaPainel() {
   ${card('Maiores vencidos', devs.sort((x, y) => y.val - x.val).slice(0, 5).map(x => linha(x.c.nome || '—', x.lotes.join(' / '), brl(x.val))).join('') || vazio('Ninguém em atraso.'))}
   ${card('Vencem nos próximos 7 dias', d.prox7.slice(0, 8).map(x => linha(cliente(x.v.clienteId).nome || '—', `${x.p.tipo} ${x.p.ref} · ${dataBR(x.p.venc)}`, brl(saldoParcela(x.p)))).join('') || vazio('Nada vencendo nesta semana.'))}
   ${card('Últimos recebimentos', ultimos.map(q => linha(cliente(q.v.clienteId).nome || '—', `${nomeFilial(q.v.filialId)} · ${dataBR(q.data)}`, brl(q.valor))).join('') || vazio('Nenhum recebimento.'))}
-  ${cartaoAvisos()}`;
+  ${cartaoAvisos()}
+  ${N.avisos.length ? card('Últimos avisos', N.avisos.slice(0, 8).map((a, i) => `<button class="aviso-item" data-ler="${i}"><strong>${esc(a.titulo)}</strong><span class="sub">${new Date(a.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></button>`).join('')) : ''}`;
 }
 
 /* ---------- clientes ---------- */
@@ -260,7 +278,7 @@ function sair(msg = '', dados) {
   if (Store.token) { // primeiro deixa de receber avisos deste aparelho, depois encerra a sessão
     const headers = Store.authH(), fim = () => fetch('api/logout', { method: 'POST', headers }).catch(() => { });
     if (N.insc) apiPush('sair', { endpoint: N.insc.endpoint }).catch(() => { }).then(fim); else fim();
-    N.insc?.unsubscribe().catch(() => { }); N.insc = null; N.msg = '';
+    N.insc?.unsubscribe().catch(() => { }); N.insc = null; N.msg = ''; N.avisos = [];
   }
   fecharAviso(); esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg, dados);
 }
@@ -270,7 +288,7 @@ async function carregar(userId) {
   if (!u || u.perfil === 'Corretor' || !pode(u, 'painel')) throw Error('Este app é para a administração. Corretores usam o endereço /corretor.');
   A.user = u; A.carregado = new Date(); render();
   if (!N.insc) lerInscricao().catch(() => { });
-  verAviso().catch(() => { });
+  conferirAvisos();
 }
 async function entrar(form) {
   const f = Object.fromEntries(new FormData(form)); const botao = form.querySelector('button'); botao.disabled = true; botao.textContent = 'Entrando…';
@@ -292,6 +310,7 @@ document.addEventListener('click', e => {
   if ('verSenha' in d) { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); return; }
   if (!A.user) return;
   if ('sair' in d) return sair();
+  if (d.ler) return mostrarAviso(N.avisos[+d.ler]);
   if (d.aviso) { fecharAviso(); if (d.aviso === 'cobranca') { A.view = 'cobranca'; scrollTo(0, 0); atualizar(); } return; }
   if (d.push) { b.disabled = true; return notificacoes(d.push); }
   if ('atualizar' in d) return atualizar();
@@ -312,9 +331,10 @@ document.addEventListener('input', e => { if (e.target.id === 'busca') { A.busca
 document.documentElement.dataset.tema = guarda('localStorage', s => s.getItem('traxup_app_tema')) || 'escuro';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/app-sw.js', { scope: '/app' }).catch(() => { });
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') verAviso().catch(() => { }); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) verAviso().catch(() => { }); });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') conferirAvisos(); });
 }
+for (const ev of ['visibilitychange', 'focus', 'pageshow']) (ev === 'visibilitychange' ? document : window).addEventListener(ev, conferirAvisos);
+setInterval(conferirAvisos, 15000); // no iPhone o toque na notificação pode não avisar o app
 (async () => {
   const s = guarda('sessionStorage', x => JSON.parse(x.getItem(CHAVE))) || guarda('localStorage', x => JSON.parse(x.getItem(CHAVE)));
   if (!s?.token) return login();

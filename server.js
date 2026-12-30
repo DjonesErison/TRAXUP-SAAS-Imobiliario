@@ -869,6 +869,7 @@ async function rotas(req, res, url, p, ip) {
     if (p === '/api/logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, '')); saveSessions(); return send(res, 200, { ok: true }); }
     if (p.startsWith('/api/push/')) {
       if (p === '/api/push/chave' && req.method === 'GET') return send(res, 200, { chave: push.chavePublica });
+      if (p === '/api/push/recentes' && req.method === 'GET') return send(res, 200, { avisos: push.recentes(atual().codigo, user.id) }, { 'Cache-Control': 'no-store' });
       if (req.method !== 'POST') return send(res, 405, { error: 'Método não permitido.' });
       const b = await readJSON(req, 1e4), tn = atual().codigo;
       if (p === '/api/push/inscrever') { push.inscrever(tn, user, b.inscricao); return send(res, 200, { ok: true }); }
