@@ -2,33 +2,46 @@
 
 **Tecnologia que impulsiona negócios.** Sistema SaaS de gestão de loteamentos, multifilial, com a identidade visual TRAXUP.
 
-Derivado das regras de negócio do sistema financeiro Vico (lotes, vendas com entrada / mensais / intercaladas, baixas com juros e multa, inadimplência por parcelas vencidas, comissões de 4%), reescrito como produto TRAXUP e ampliado.
+Derivado das regras de negócio do sistema financeiro Vico (lotes, vendas com entrada / mensais / intercaladas, baixas com juros e multa, inadimplência por parcelas vencidas, comissões de 4%), reescrito como produto TRAXUP e ampliado. **O Vico foi descontinuado em dezembro de 2026**: o TRAXUP é a única base.
+
+> **Documentação completa:** [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md) — endereços, clientes do SaaS, telas, regras de negócio, scripts de manutenção, operação no VPS, pendências e histórico de versões.
+
+**Em produção:** `https://imob.traxup.com.br` (equipe) · `/corretor` · `/painel-cliente` · `/painelgerencial`. Clientes do SaaS: **1000** (Busca, LFT, Manoa) e **1001** (Venezian).
 
 ## Módulos
 
 | Área | O que faz |
 |---|---|
-| **Login e usuários** | Senhas com PBKDF2-SHA256 (120 mil iterações). Perfis Administrador, Gerente, Financeiro, Comercial e Corretor, cada um com acesso às filiais escolhidas. Auditoria das ações. |
-| **Multifiliais** | Cada filial tem seus empreendimentos, lotes, clientes, vendas, conta e convênio do Banco do Brasil. Seletor de filial no topo ("Todas" consolida). |
+| **Login e usuários** | Login com **código da empresa + usuário + senha**. Senhas com PBKDF2-SHA256 (120 mil iterações). Perfis Administrador, Gerente, Financeiro, Comercial e Corretor, cada um com acesso às filiais escolhidas. Excluir usuário (nunca a si mesmo nem o último administrador). Auditoria das ações. |
+| **Multifiliais** | Cada filial tem seus empreendimentos, lotes, vendas, parcelas, conta e convênio do Banco do Brasil. **Os clientes são do grupo** e aparecem em todas as filiais da base. Botões de empresa no topo ("Todas" consolida). |
+| **Painel e BI** | Cards com as regras do Vico (recebidos, a receber, vencido, inadimplente, % em atraso), próximos 12 meses, projeção de 15 anos (IPCA + 7% a.a.), gráficos e rankings; (i) explica cada card; cards arrastáveis por usuário. BI com painéis montados pelo usuário. |
 | **Mapa de lotes** | Visão por quadras (cores por situação) e visão sobre a **planta** do loteamento (envie a imagem e posicione cada lote). Reservar, liberar e vender direto do mapa. |
-| **Lotes** | Cadastro individual ou em série (ex.: quadras A–F, 20 lotes cada), preço, custo e lucro previsto. |
-| **Clientes** | Ficha completa para contrato (CPF, RG, estado civil, cônjuge, endereço). |
-| **Vendas, Contratos** | Plano de pagamento com entrada, mensais e intercaladas (botão de condição padrão: 5% entrada, 30% intercaladas, restante mensal). Gera as parcelas, marca o lote como vendido, registra histórico. Distrato devolve o lote. |
-| **Contas a Receber** | Baixa com multa e juros pro rata calculados pela filial, estorno, parcelas avulsas, exportação CSV. |
+| **Lotes** | Cadastro individual, em série (ex.: quadras A–F, 20 lotes cada) ou importado de um Word (.docx) com prévia; preço, custo e lucro previsto. |
+| **Clientes** | Ficha completa para contrato (CPF, RG, estado civil, cônjuge, endereço). Cônjuges dentro do cadastro do titular. Abaixo do nome aparecem as empresas do cadastro e dos contratos. |
+| **Vendas, Contratos** | Plano de pagamento com entrada, mensais e intercaladas (botão de condição padrão: 5% entrada, 30% intercaladas, restante mensal). Código sequencial da venda. Gera as parcelas, marca o lote como vendido, registra histórico. Assinatura pelo gov.br. |
+| **Cessão de direitos** | Troca do comprador com taxa de 2 salários mínimos (parcela avulsa), termo assinado, histórico nos dois clientes e desfazer. |
+| **Distrato** | Termo por filial (Lei 6.766/1979, art. 32-A), opção comum acordo (80% ao cliente, 20% retido, editável), devolução como contas a pagar (tela Devoluções de distrato) e desfazer com travas. |
+| **Contas a Receber** | Baixa total ou parcial (imputação do CC art. 354) com multa e juros pro rata da filial, estorno, editar parcela, parcelas avulsas com repetição mensal, filtros por cliente e datas. Reajuste em lote por número da parcela (IPCA/INPC do BCB, IBGE de reserva, + taxa ao ano), com prévia e desfazer. |
 | **Inadimplência** | Em atraso (parcelas vencidas) e inadimplente (marcado manualmente na venda, como no Vico), maior atraso, envio da lista ao Discord. |
 | **Boletos Banco do Brasil** | Nosso número, código de barras e linha digitável no padrão FEBRABAN do BB (convênio de 7 dígitos, carteira 17), ficha de compensação para impressão, emissão em lote do mês e **registro na API de Cobrança v2 do BB** (com PIX) pelo servidor. |
 | **Conciliação bancária** | Importa extrato **OFX** (BB e demais bancos) ou CSV, evita lançamentos duplicados e sugere a parcela de cada crédito cruzando nosso número, valor, nome do cliente e data. Conciliação em massa das sugestões fortes; desfazer estorna a baixa. |
-| **Comissões** | Comissão por venda (percentual ou valor), pagamentos parciais e saldo por corretor. |
+| **Comissões** | Comissão por venda (percentual ou valor), parcelada conforme as entradas do cliente, baixa por parcela com NF, corrigir/excluir baixas e saldo por corretor. |
+| **Corretores** | Cadastro (CPF, CRECI, %, meta, loteamentos liberados), login próprio em `/corretor` e Painel do Corretor só com os dados dele. |
+| **Mercado e índices** | Câmbio, bolsa e índices de reajuste com fontes de reserva. |
 | **Mensagens Discord** | Canais por webhook, modelos prontos (resumo do dia, inadimplentes, vencimentos, lotes disponíveis, cobrança, nova venda), variáveis da venda, modelos salvos, divisão automática em mensagens de 2.000 caracteres e histórico de envios. |
+| **Exportação e backup** | Excel (.xlsx real) e PDF em todas as telas; backup completo e restauração em Configurações. |
 | **Modelos de contrato** | Importa o modelo da empresa (**.docx**, .txt ou .html), troca os dados fixos por variáveis (`{{cliente.nome}}`, `{{venda.valor_extenso}}`, `{{tabela_parcelas}}`…), gera o contrato preenchido da venda e baixa em Word. Valores por extenso automáticos. |
 
 ## Estrutura
 
 ```
 public/index.html   sistema completo em um arquivo (gerado)
-src/                código-fonte: styles.css, core.js (regras, boleto, OFX), app.js (telas), actions.js (ações)
-server.js           servidor Node sem dependências: login, dados, Discord, API do BB
-scripts/build.mjs   gera public/index.html a partir de src/
+public/gestao.html  Painel Gerencial (gerado)
+src/                código-fonte: styles.css, core.js (regras, boleto, OFX), app.js (telas), actions.js (ações),
+                    vico.js (conversão do Vico), portal.js (Painel do Cliente), gestao.js, mobile.css/.js
+server.js           servidor Node sem dependências: login, dados, Discord, API do BB, e-mail, índices
+scripts/            build, instalação no VPS e scripts de manutenção (abaixo)
+docs/               documentação completa
 assets/             logo TRAXUP
 ```
 
@@ -87,7 +100,20 @@ server {
 sudo certbot --nginx -d imob.traxup.com.br
 ```
 
-Atualizar: `git pull && sudo systemctl restart traxup-imob`. Se editar `src/`, rode `npm run build` antes.
+Atualizar: `cd /opt/traxup/imobiliario && sudo git pull origin main && sudo systemctl restart traxup-imob` e recarregar a página com Ctrl+Shift+R. Se editar `src/`, rode `npm run build` antes de enviar.
+
+## Scripts de manutenção
+
+Rodar em `/opt/traxup/imobiliario`. Os que alteram dados só mostram o plano; para gravar, pare o serviço (`sudo systemctl stop traxup-imob`), acrescente `--aplicar` e inicie de novo. Todos salvam uma cópia da base antes de gravar.
+
+| Script | Uso |
+|---|---|
+| `conferir-clientes-empresas.mjs` | Somente leitura: clientes sem empresa, vendas sem cliente, CPF repetido, clientes do Vico que faltam (`--sql`); `--todas` inclui os clientes do SaaS |
+| `diagnostico-cliente.mjs "NOME"` | Somente leitura: cadastros, contratos e parcelas de um cliente em todas as bases |
+| `redatar-parcelas.mjs` | Corrige vencimentos: `--contrato BUSCA-I-14 --tipo Mensal --de 1 --ate 192 --inicio 2026-12-15`; intercaladas anuais com `--intervalo 12` |
+| `completar-parcelas.mjs` | Completa parcelas que faltaram na importação do Vico |
+| `import-vico.mjs` | Converte o backup `.sql` do Vico (histórico) |
+| `usuario.mjs` / `gestor.mjs` | Cria administrador / gestor do Painel Gerencial ou redefine senha |
 
 ## Banco do Brasil
 
