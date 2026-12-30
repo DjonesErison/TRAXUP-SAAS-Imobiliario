@@ -200,19 +200,24 @@ function render() {
   <main>${corpo}<p class="sub" style="text-align:center">Atualizado às ${A.carregado.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · somente consulta</p></main>
   <nav>${permitidas.map(([k, t]) => `<button data-ir="${k}" ${k === A.view ? 'aria-current="page"' : ''}>${t[0]}</button>`).join('')}</nav>`;
 }
-function login(erro = '') {
-  const ult = guarda('localStorage', s => JSON.parse(s.getItem('traxup_app_login') || '{}')) || {};
-  $('#app').innerHTML = `<form class="login"><img src="${LOGO_ICON}" alt="TRAXUP"><h1>TRAXUP Imob Admin</h1>${erro ? `<div class="erro" role="alert">${esc(erro)}</div>` : ''}
-  <label>Código da empresa<input name="codigo" inputmode="numeric" autocomplete="organization" value="${esc(ult.codigo || '')}"></label>
-  <label>Login ou e-mail<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(ult.login || '')}"></label>
-  <label for="senha">Senha</label><div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" data-ver-senha aria-pressed="false">Mostrar</button></div>
+const DESTAQUES = [['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'Dashboard', 'Vendas e recebimentos'], ['M3 7h15a3 3 0 013 3v9H3zM3 7l12-3v3M17 14h.5', 'Financeiro', 'Cobrança e inadimplência'], ['M9 5a3 3 0 100 6 3 3 0 000-6zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6', 'Clientes', 'Contratos e parcelas'], ['M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12', 'Boletos', 'Envio pelo WhatsApp']];
+function login(erro = '', dados) {
+  const ult = dados || guarda('localStorage', s => JSON.parse(s.getItem('traxup_app_login') || '{}')) || {};
+  $('#app').innerHTML = `<div class="entrada"><div class="arte"><svg class="curva" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 560C220 380 520 360 820 470"/></svg>
+  <img class="marca" src="${LOGO_H}" alt="TRAXUP — Tecnologia que impulsiona negócios">
+  <h2>Seu empreendimento sob controle <em>em um só lugar.</em></h2>
+  <ul>${DESTAQUES.map(([d, t, n]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span><b>${t}</b>${n}</span></li>`).join('')}</ul></div>
+  <form class="login"><h1>Acesse o TRAXUP Imob</h1>${erro ? `<div class="erro" role="alert">${esc(erro)}</div>` : ''}
+  <label>Código da empresa<input name="codigo" inputmode="numeric" autocomplete="organization" placeholder="ex.: 1000" value="${esc(ult.codigo || '')}"></label>
+  <label>Login ou e-mail<input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu.login ou e-mail" required value="${esc(ult.login || '')}"></label>
+  <label for="senha">Senha</label><div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Sua senha" required><button type="button" data-ver-senha aria-pressed="false">Mostrar</button></div>
   <label class="marcar"><input type="checkbox" name="manter"> Manter conectado neste aparelho</label>
-  <button type="submit">Entrar</button></form>`;
+  <button type="submit">Entrar →</button><p class="rodape">Ambiente seguro · somente consulta</p></form></div>`;
 }
 const esquecer = () => { for (const a of ['sessionStorage', 'localStorage']) guarda(a, s => s.removeItem(CHAVE)); };
-function sair(msg = '') {
+function sair(msg = '', dados) {
   if (Store.token) fetch('api/logout', { method: 'POST', headers: Store.authH() }).catch(() => { });
-  esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg);
+  esquecer(); Store.token = null; Store.data = {}; Object.assign(A, { user: null, view: 'painel', filial: '*', cliente: '', busca: '', lote: '' }); login(msg, dados);
 }
 async function carregar(userId) {
   await Store.loadAll();
@@ -228,7 +233,7 @@ async function entrar(form) {
     Store.token = j.token; await carregar(j.userId);
     guarda('localStorage', s => s.setItem('traxup_app_login', JSON.stringify({ codigo: f.codigo, login: f.login })));
     esquecer(); guarda(f.manter ? 'localStorage' : 'sessionStorage', s => s.setItem(CHAVE, JSON.stringify({ userId: j.userId, token: j.token })));
-  } catch (e) { sair(e.message === 'Failed to fetch' ? 'Sem conexão com o servidor.' : e.message); }
+  } catch (e) { sair(e.message === 'Failed to fetch' ? 'Sem conexão com o servidor.' : e.message, { codigo: f.codigo, login: f.login }); }
 }
 async function atualizar() {
   try { await carregar(A.user.id); } catch (e) { if (/Sessão|Acesso|bloque/i.test(e.message)) sair(e.message); else alert('Não foi possível atualizar. Verifique a conexão.'); }

@@ -44,12 +44,12 @@ console.log('public/gestao.html', (gestao.length / 1024).toFixed(0) + ' KB');
 // App do administrador (/app): PWA somente de consulta
 const app = `<!DOCTYPE html>
 <html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
-<title>TRAXUP Imob Admin</title><link rel="icon" href="${icon}"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TRAXUP Admin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A2463">
+<title>TRAXUP Imob</title><link rel="icon" href="${icon}"><link rel="apple-touch-icon" href="/app-icon-180.png"><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TRAXUP Imob"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A2463">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <style>${r('src/pwa.css')}</style></head>
 <body><div id="app"></div>
-<script>const LOGO_ICON=${JSON.stringify(icon)};</script>
+<script>const LOGO_ICON=${JSON.stringify(icon)}, LOGO_H=${JSON.stringify(horiz)};</script>
 <script>${r('src/core.js')}</script>
 <script>${r('src/pwa.js')}</script>
 </body></html>`;

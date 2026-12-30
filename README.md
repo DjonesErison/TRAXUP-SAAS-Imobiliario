@@ -103,7 +103,7 @@ sudo certbot --nginx -d imob.traxup.com.br
 
 Atualizar: `cd /opt/traxup/imobiliario && sudo git pull origin main && sudo systemctl restart traxup-imob` e recarregar a página com Ctrl+Shift+R. Se editar `src/`, rode `npm run build` antes de enviar.
 
-## App do administrador (celular)
+## App do administrador — TRAXUP Imob (celular)
 
 Endereço `/app` (ex.: `https://imob.traxup.com.br/app`): Painel, Clientes, Cobrança e Lotes, **somente consulta**, com modo claro/escuro. Usa o mesmo código da empresa, login e senha do sistema; corretores não entram. Para instalar: no Android (Chrome), menu ⋮ → "Instalar app"; no iPhone (Safari), Compartilhar → "Adicionar à Tela de Início". Fonte em `src/pwa.js` e `src/pwa.css` (depois de editar, `npm run build`).
 
