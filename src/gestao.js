@@ -34,7 +34,7 @@ async function boot() {
 }
 async function telaLogin(erro = '') {
   let setup = false; try { setup = (await api('status')).setupNeeded; } catch (e) { }
-  document.body.innerHTML = `<div class="lg"><section class="lgArt"><img src="${LOGO_H}" alt="TRAXUP"><div><h2>Painel<br>Gerencial<br><em>TRAXUP Imobiliário.</em></h2><p>Clientes, filiais, implantação, mensalidades e bloqueios do SaaS num só lugar.</p></div><p style="font-size:12px">Tecnologia que impulsiona negócios.</p></section>
+  document.body.innerHTML = `<div class="lg"><section class="lgArt"><img src="${LOGO_H}" alt="TRAXUP"><div><h2>Painel<br>Gerencial<br><em>TRAXUP Imobiliário.</em></h2><p>Clientes, filiais, implantação, mensalidades e bloqueios do SaaS num só lugar.</p></div><p style="font-size:12.5px">Tecnologia que impulsiona negócios.</p></section>
   <section class="lgPanel"><form class="lgCard" id="fLogin"><div class="eyebrow">Acesso restrito · TRAXUP</div><h1>Entrar no painel</h1>${erro ? `<div class="notice bad">${esc(erro)}</div>` : ''}
   ${setup ? `<div class="notice warn">Nenhum gestor cadastrado ainda. No VPS, defina <b>GESTAO_LOGIN</b> e <b>GESTAO_SENHA</b> no .env e reinicie o serviço, ou rode <span class="mono">node scripts/gestor.mjs</span>.</div>` : ''}
   <label>Login<input name="login" autocomplete="username" required autofocus></label><label>Senha${comOlho('<input name="senha" type="password" autocomplete="current-password" required>')}</label>
@@ -52,7 +52,7 @@ function render() {
   <div class="foot">Sistema dos clientes:<br><a href="/" target="_blank" style="color:#fff">imob.traxup.com.br</a></div></aside>
   <main><div class="top"><button class="menuBtn ghost" data-act="nav">☰</button><div><div class="eyebrow">TRAXUP / Painel Gerencial</div><h1>${t}</h1></div><span class="sp"></span>
   ${G.view === 'clientes' || G.view === 'geral' ? '<button class="primary" data-act="novoCliente">+ Novo cliente</button>' : ''}
-  <div class="chip"><div class="avatar">${esc((G.eu?.nome || '?')[0].toUpperCase())}</div><div><b>${esc(G.eu?.nome)}</b><br><span class="muted" style="font-size:12px">Gestor</span></div><button class="ghost" data-act="sair" title="Sair">Sair</button></div></div>
+  <div class="chip"><div class="avatar">${esc((G.eu?.nome || '?')[0].toUpperCase())}</div><div><b>${esc(G.eu?.nome)}</b><br><span class="muted" style="font-size:12.5px">Gestor</span></div><button class="ghost" data-act="sair" title="Sair">Sair</button></div></div>
   <div class="content" id="content">${VIEWS[G.view]()}</div></main></div>`;
 }
 const recarregar = async () => { await carregar(); render(); };
@@ -102,7 +102,7 @@ const VIEWS = {
 function tabelaClientes(cs, curta = false) {
   if (!cs.length) return '<div class="empty">Nenhum cliente encontrado.</div>';
   return `<div class="tblWrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Status</th>${curta ? '' : '<th>Filiais</th><th>Usuários</th><th class="right">Implantação</th>'}<th class="right">Mensalidade</th>${curta ? '' : '<th>Último acesso</th><th></th>'}</tr></thead><tbody>
-  ${cs.map(c => `<tr data-act="abrirCliente" data-c="${esc(c.codigo)}" title="Abrir"><td><span class="code">${esc(c.codigo)}</span></td><td><b>${esc(nomeCli(c))}</b>${!curta && c.fantasia && c.razao !== c.fantasia ? `<br><span class="muted" style="font-size:12px">${esc(c.razao)}</span>` : ''}</td><td>${statusChip(c.status)}</td>
+  ${cs.map(c => `<tr data-act="abrirCliente" data-c="${esc(c.codigo)}" title="Abrir"><td><span class="code">${esc(c.codigo)}</span></td><td><b>${esc(nomeCli(c))}</b>${!curta && c.fantasia && c.razao !== c.fantasia ? `<br><span class="muted" style="font-size:12.5px">${esc(c.razao)}</span>` : ''}</td><td>${statusChip(c.status)}</td>
   ${curta ? '' : `<td>${c.base?.filiais?.length ?? 0}</td><td>${c.base?.usuarios ?? 0}</td><td class="right nowrap">${brl(c.implantacao)}</td>`}<td class="right nowrap">${brl(c.mensalidade)}</td>${curta ? '' : `<td class="nowrap">${dataHoraBR(c.base?.ultimoAcesso)}</td><td class="right"><button class="sm">Abrir</button></td>`}</tr>`).join('')}</tbody></table></div>`;
 }
 function tabelaCobrancas(cs, curta = false) {

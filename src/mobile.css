@@ -10,7 +10,7 @@
   table.mCards tr[style*="box-shadow"],table.mCards tr.sel,table.mCards tr.active{border-color:var(--blue,#2563FF)}
   /* rótulo à esquerda; o conteúdo (nome, data, código…) empilhado à direita */
   table.mCards td{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:12px;align-items:center;padding:6px 14px!important;border:0!important;text-align:right!important;white-space:normal!important;font-size:13.5px;max-width:none!important;background:transparent;overflow-wrap:anywhere}
-  table.mCards td::before{content:attr(data-label);grid-column:1;grid-row:1/span 20;align-self:center;max-width:42vw;text-align:left;font-size:12px;font-weight:600;color:var(--muted);white-space:normal;overflow-wrap:normal}
+  table.mCards td::before{content:attr(data-label);grid-column:1;grid-row:1/span 20;align-self:center;max-width:42vw;text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);white-space:normal;overflow-wrap:normal}
   table.mCards td>*{grid-column:2;justify-self:end;min-width:0}
   table.mCards td[data-label=""]{grid-template-columns:minmax(0,1fr)}
   table.mCards td[data-label=""]::before{display:none}
@@ -18,7 +18,7 @@
   table.mCards td small{margin-top:1px}
   /* 1ª coluna = título do cartão */
   table.mCards td.mPrim{display:block;overflow-wrap:normal;text-align:left!important;font-size:14.5px;padding:10px 14px 8px!important;margin-bottom:4px;border-bottom:1px solid var(--soft,var(--line))!important}
-  table.mCards td.mPrim::before{display:block;max-width:none;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  table.mCards td.mPrim::before{display:block;max-width:none;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
   table.mCards td.mPrim b,table.mCards td.mPrim strong{font-size:15px}
   table.mCards td.mPrim small{display:block;text-align:left}
   table.mCards td.mVazio{display:none}
